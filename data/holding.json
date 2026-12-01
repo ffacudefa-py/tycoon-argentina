@@ -1,0 +1,37 @@
+{
+ "_doc": "15.4 Rival final: el Holding del Plata (Ignacio Varela). Aparece cuando conquistaste las 24 provincias y ataca con compras hostiles (sólo con la app abierta) a una provincia tuya al azar cada interval_min..interval_max s. Tenés attack_seconds para defenderla: pagando una contraoferta (defend_cost_seconds de ganancia) o ganando la pulseada (tocar rápido: pulse_push por toque contra pulse_pull por segundo de Varela, en pulse_seconds). Cada defensa le baja 1 de resistencia; si no la defendés, la provincia queda tomada (su negocio rinde taken_mult) hasta que la recuperes (recover_cost_seconds). Con la resistencia en 0 llega la asamblea final (final_cost_seconds): ganarla da reward. La resistencia arranca en base_health + health_per_win × veces que ya lo venciste (vuelve en cada grupo nuevo). Ver scripts/events/holding_system.gd.",
+ "name": "Holding del Plata",
+ "boss": "varela",
+ "first_delay": 240,
+ "interval_min": 540,
+ "interval_max": 900,
+ "attack_seconds": 300,
+ "defend_cost_seconds": 150,
+ "pulse_push": 0.06,
+ "pulse_pull": 0.18,
+ "pulse_seconds": 12,
+ "taken_mult": 0.6,
+ "recover_cost_seconds": 300,
+ "base_health": 5,
+ "health_per_win": 2,
+ "max_health": 13,
+ "exposed_damage": 2,
+ "partner_health": 2,
+ "final_cost_seconds": 900,
+ "reward": {"chests": 3, "prestige_points": 5, "badge": "coronado"},
+ "lines": {
+  "attack": [
+   "Varela: «{p} está en venta, aunque vos no lo sepas.»",
+   "El Holding del Plata ofrece el doble a tus clientes de {p}.",
+   "Varela compró la deuda de tus proveedores en {p}."
+  ],
+  "defend": [
+   "¡Defendiste {p}! El Holding retrocede.",
+   "Tus clientes de {p} no se vendieron. Varela pierde terreno."
+  ],
+  "lost": [
+   "El Holding se quedó con los clientes de {p}.",
+   "Varela tomó {p}. Hay que recuperarla."
+  ]
+ }
+}

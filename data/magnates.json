@@ -1,0 +1,152 @@
+{
+ "_doc": "15.4 Magnates: cada región tiene un dueño de las empresas rivales de ahí (rival → región → magnate), con nombre, apodo y retrato. Mientras peleás una provincia de su región, cada move_interval_min..max segundos (app abierta) te hace una jugada (moves: dilemas con {m}=magnate con apodo, {n}=apodo, {g}=grupo, {r}=empresa rival, {p}=provincia, {q}=frase suya). La última provincia de la región es la del jefe (boss_zone): su rival arranca con boss_power más de poder y, al conquistarla, el magnate cae (cofre + aviso) y le vende sus empresas al Holding del Plata (Varela). Ver scripts/events/magnate_system.gd.",
+ "move_interval_min": 300,
+ "move_interval_max": 540,
+ "first_move_delay": 200,
+ "boss_power": 1,
+ "magnates": [
+  {
+   "id": "araoz",
+   "name": "Clotilde Aráoz",
+   "nickname": "La Dama del Azúcar",
+   "group": "Grupo Aráoz",
+   "role": "Dueña del Grupo Aráoz (azúcar y cítricos del NOA)",
+   "region": "noa",
+   "boss_zone": "tucuman",
+   "portrait": "araoz",
+   "quotes": ["En el norte, las cosas se hacen como dijo mi abuelo.", "Mi familia estaba acá antes que vos, m'hijo.", "El azúcar se endulza con paciencia."],
+   "intro": "«Así que llegaste a Tucumán. Acá el limón es mío desde hace tres generaciones.»",
+   "defeat": "«Bien jugado. El norte es tuyo... por ahora.»"
+  },
+  {
+   "id": "kunz",
+   "name": "Atilio Kunz",
+   "nickname": "El Colorado",
+   "group": "Kunz Hermanos",
+   "role": "Patrón de Kunz Hermanos (yerba y madera del NEA)",
+   "region": "nea",
+   "boss_zone": "misiones",
+   "portrait": "kunz",
+   "quotes": ["La tierra colorada no perdona a los apurados.", "Mi yerba estaciona dos años. Vos no aguantás ni dos días.", "Trabajo y silencio, como en la chacra."],
+   "intro": "«Bienvenido a Misiones. Cada planta de yerba de acá tiene apellido Kunz.»",
+   "defeat": "«Nunca vi a nadie trabajar tanto. Te ganaste la tierra colorada.»"
+  },
+  {
+   "id": "bressan",
+   "name": "Valentina Bressan",
+   "nickname": "La Condesa",
+   "group": "Bodegas Bressan",
+   "role": "CEO de Bodegas Bressan (vinos de Cuyo)",
+   "region": "cuyo",
+   "boss_zone": "mendoza",
+   "portrait": "bressan",
+   "quotes": ["El buen vino no se apura, y yo tampoco.", "¿Malbec de supermercado? Qué tierno.", "En Cuyo se brinda con los ganadores."],
+   "intro": "«Mendoza no es para cualquiera, querido. Acá se compite con clase.»",
+   "defeat": "«Salud. Esta cosecha es tuya.»"
+  },
+  {
+   "id": "lofredo",
+   "name": "Graciela Lofredo",
+   "nickname": "La Tormenta",
+   "group": "Austral Patagónica",
+   "role": "Presidenta de Austral Patagónica (lana, petróleo e industria del sur)",
+   "region": "patagonia",
+   "boss_zone": "tierra_del_fuego",
+   "portrait": "lofredo",
+   "quotes": ["El viento del sur se lleva a los débiles.", "Acá abajo el invierno dura ocho meses. ¿Vos cuánto durás?", "En el fin del mundo mando yo."],
+   "intro": "«Llegaste al fin del mundo. Más allá no hay nada... y acá estoy yo.»",
+   "defeat": "«Aguantaste el viento. Respeto eso.»"
+  },
+  {
+   "id": "irigoyen",
+   "name": "Facundo Irigoyen",
+   "nickname": "El Toro",
+   "group": "Estancias Irigoyen",
+   "role": "Estanciero, dueño de Estancias Irigoyen (carne de la Pampa)",
+   "region": "pampeana",
+   "boss_zone": "la_pampa",
+   "portrait": "irigoyen",
+   "quotes": ["La pampa es grande, pero no tanto como para los dos.", "Mi hacienda tiene más pedigree que tu empresa.", "Acá se negocia con un apretón de manos... y yo aprieto fuerte."],
+   "intro": "«¿Vos venís a venderle carne a la Pampa? Andá a buscar otro rubro, pibe.»",
+   "defeat": "«Tranqueras abiertas, entonces. Te lo ganaste.»"
+  },
+  {
+   "id": "varela",
+   "name": "Ignacio Varela",
+   "nickname": "El Lobo",
+   "group": "Holding del Plata",
+   "role": "Presidente del Holding del Plata",
+   "region": "centro",
+   "boss_zone": "caba",
+   "portrait": "varela",
+   "quotes": ["Todo tiene precio. Hasta vos.", "Yo no compito: compro.", "El Holding no pierde; a lo sumo, invierte."],
+   "intro": "«Bienvenido a Buenos Aires. Todo lo que les ganaste a los demás, yo se lo compré.»",
+   "defeat": "«Ganaste una batalla. El Lobo no olvida.»"
+  }
+ ],
+ "moves": [
+  {
+   "id": "mv_precios",
+   "text": "{r} bajó los precios en {p}. {n}: «{q}»",
+   "default": 1,
+   "options": [
+    {"label": "Bajar los tuyos también", "effects": {"money": -60, "rival": -1}, "result": "Le respondiste con la misma moneda: {r} pierde fuerza."},
+    {"label": "Aguantar con calidad", "effects": {"event": "story_guerra_precios"}, "result": "Vendés un poco menos un rato, pero no regalás nada."}
+   ]
+  },
+  {
+   "id": "mv_empleado",
+   "text": "{m} le ofreció el doble de sueldo a tu mejor empleado en {p}.",
+   "default": 1,
+   "options": [
+    {"label": "Igualar la oferta", "effects": {"money": -90}, "result": "Tu empleado se queda. {n} no lo puede creer."},
+    {"label": "Dejarlo ir", "effects": {"event": "story_sin_personal"}, "result": "Tu negocio queda corto de gente hasta que entrenás a otro."}
+   ]
+  },
+  {
+   "id": "mv_sucursal",
+   "text": "{g} abre una sucursal de {r} justo al lado de tu negocio en {p}.",
+   "default": 1,
+   "options": [
+    {"label": "Campaña de barrio", "effects": {"money": -120, "rival": -2, "share": 0.02}, "result": "Los vecinos te eligen a vos. La sucursal de {r} queda vacía."},
+    {"label": "Ignorarla", "effects": {"rival": 1}, "result": "{r} se hace fuerte en {p}."}
+   ]
+  },
+  {
+   "id": "mv_rumor",
+   "text": "{m} anda diciendo en {p} que tu mercadería es de segunda.",
+   "default": 1,
+   "options": [
+    {"label": "Desmentirlo en la radio", "effects": {"money": -80, "share": 0.03}, "result": "Lola te da el aire: la gente te cree a vos."},
+    {"label": "Que hable", "effects": {"event": "story_rumor"}, "result": "El rumor corre: tu negocio vende menos un rato."}
+   ]
+  },
+  {
+   "id": "mv_compra",
+   "text": "{n}: «Te compro el local de {p} ahora mismo. Pensalo... pero no mucho.»",
+   "default": 0,
+   "options": [
+    {"label": "Ni loco", "effects": {"boost": {"mult": 1.5, "seconds": 300}}, "result": "Te enoja tanto que trabajás el doble: turbo x1,5 por 5 min."},
+    {"label": "Pedir un acuerdo de precios", "effects": {"money": 200, "rival": 1}, "result": "Cobrás algo por quedarte quieto, pero {r} crece."}
+   ]
+  },
+  {
+   "id": "mv_proveedor",
+   "text": "{g} compró a tu proveedor en {p}: la mercadería te va a salir más cara.",
+   "default": 1,
+   "options": [
+    {"label": "Buscar otro proveedor", "effects": {"money": -100}, "result": "Conseguiste otro proveedor. {n} se quedó con las ganas."},
+    {"label": "Pagar más un tiempo", "effects": {"event": "story_proveedor_caro"}, "result": "La mercadería sale 30 % más cara un rato."}
+   ]
+  },
+  {
+   "id": "mv_desafio",
+   "text": "{m} te desafía en público: «Si en {p} vendés más que {r} esta semana, me retiro de la feria.»",
+   "default": 1,
+   "options": [
+    {"label": "Aceptar el desafío", "effects": {"chance": {"p": 0.55, "win": {"share": 0.05, "rival": -2}, "lose": {"rival": 1, "event": "story_rumor"}, "win_text": "¡Ganaste el desafío! {r} se retira de la feria.", "lose_text": "Perdiste el desafío y {n} se ríe en la radio."}}},
+    {"label": "No entrar en el juego", "effects": {}, "result": "{n} dice que tenés miedo. Que diga."}
+   ]
+  }
+ ]
+}

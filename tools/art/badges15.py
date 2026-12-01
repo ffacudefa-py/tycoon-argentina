@@ -352,7 +352,39 @@ def special_pionero():
     return img
 
 
-SPECIALS = {"pionero": special_pionero}
+def special_coronado():
+    """Insignia especial Coronado de Gloria (15.4, vencer al Holding del Plata):
+    laureles, borde de oro, campo violeta y la corona dorada del prestigio."""
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ribbon(img, 20)
+    laurels(img)
+    field = (hexc("3E2470"), hexc("6A44B0"))
+    paint_shape(img, circle(16, 15, 10.5), TIERS["oro"], field, 16, 15, rim=3)
+    # Corona dorada de 13x9 con tres puntas, piedras y sombra.
+    crown = [
+        "..o...o...o..",
+        ".oZo.oZo.oZo.",
+        ".oyo.oyo.oyo.",
+        ".oyyoyyyoyyo.",
+        ".oyyyyyyyyyo.",
+        ".oyRyyByyGyo.",
+        ".oyyyyyyyyyo.",
+        ".oYYYYYYYYYo.",
+        "..ooooooooo..",
+    ]
+    pal = {"o": OUTLINE, "Z": hexc("FFF0A8"), "y": hexc("F6B40E"), "Y": hexc("B5700A"),
+           "R": hexc("E2665A"), "B": hexc("74ACDF"), "G": hexc("8CCB6C")}
+    for dy, row in enumerate(crown):
+        for dx, ch in enumerate(row):
+            if ch in pal:
+                img.putpixel((10 + dx, 10 + dy), pal[ch])
+    sparkle(img, 7, 6)
+    sparkle(img, 25, 22)
+    sparkle(img, 24, 5)
+    return img
+
+
+SPECIALS = {"pionero": special_pionero, "coronado": special_coronado}
 
 
 def main():

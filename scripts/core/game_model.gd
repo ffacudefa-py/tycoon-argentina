@@ -23,6 +23,9 @@ signal world_changed                                  ## zonas y rivales
 signal profile_changed
 
 const SAVE_VERSION := 1
+## 15.4: versión de la fórmula de prestigio. Las partidas con una anterior
+## (puntos por plata ganada, inflados) vuelven a 0 puntos y 0 ventajas.
+const PRESTIGE_REV := 2
 
 var data: GameData
 var clock: Callable
@@ -55,6 +58,9 @@ var next_employee_id := 1
 var stage := 1
 var hard := HardMode.default_state()  ## modo bien argentino (ver HardMode)
 var engage := Engagement.default_state()  ## combo, cofres e hitos (ver Engagement)
+var chains := {}                   ## 15.4 contratos firmados por cadena (ver ChainSystem)
+var story := {}                    ## 15.4 decisiones con personajes (ver DilemmaSystem)
+var holding := {}                  ## 15.4 rival final (ver HoldingSystem)
 var tz_bias_minutes := 0           ## zona horaria local, para saber cuándo cambia el día
 
 var _derived := {}
@@ -86,7 +92,7 @@ func now() -> float:
 # ---------------------------------------------------------------------------
 
 func new_game() -> void:
-	prestige = {"points": 0, "spent": 0, "count": 0, "perks": {}}
+	prestige = {"points": 0, "spent": 0, "count": 0, "perks": {}, "rev": PRESTIGE_REV}
 	achievements = {}
 	profile = {"company": "Mi Emprendimiento", "avatar": "emprendedor", "avatars": _default_avatars(), "milestones": [],
 		"photo": false, "banner": false, "badges": {}, "shown_badges": []}
@@ -98,6 +104,7 @@ func new_game() -> void:
 	tutorial = {"step": 0, "done": false}
 	hard = HardMode.default_state()
 	engage = Engagement.default_state()
+	story = DilemmaSystem.default_state(self)
 	missions = {"main_index": 0, "completed": {}, "claimed": {}}
 	daily_missions = {"day": -1, "list": [], "baseline": {}, "completed": {}, "claimed": {}}
 	time_state = {"last_active": now(), "max_seen": now()}
@@ -137,6 +144,8 @@ func _reset_run() -> void:
 	for r in data.rivals:
 		rivals[r["id"]] = {"power": int(r["start_power"]), "trend": 0, "last": "", "timer": 0.0}
 	rival_log = []
+	chains = {}
+	holding = HoldingSystem.default_state(self)
 	var start_money := int(data.balance["start_money"])
 	var seed_lvl := perk_level("capital_semilla")
 	if seed_lvl > 0:
@@ -274,7 +283,7 @@ func _compute(id: String) -> Dictionary:
 	# income_rate (0,8) achica precios y costo de mercadería por igual: el margen
 	# se mantiene y la ganancia neta baja 20 %.
 	var rate := income_rate()
-	var income_mult := prestige_multiplier() * boost_multiplier() * rate * ConquestSystem.income_mult(self, id) * HardMode.income_mult(self) * Security.income_mult(self)
+	var income_mult := prestige_multiplier() * boost_multiplier() * rate * ConquestSystem.income_mult(self, id) * HardMode.income_mult(self) * Security.income_mult(self) 		* ChainSystem.income_mult(self, id) * HoldingSystem.income_mult(self, id)
 	var price_index := float(inflation["price_index"]) if inflation_active() else 1.0
 	var cost_index := float(inflation["cost_index"]) if inflation_active() else 1.0
 
@@ -412,6 +421,16 @@ func income_per_sec() -> float:
 ## Sólo para mostrar; los premios y costos se basan en income_per_sec.
 func net_per_sec() -> float:
 	return gross_profit_per_sec() - salaries_per_sec()
+
+
+## 15.4: ganancia que pueden dar tus negocios aunque todavía vendas a mano
+## (la mitad de su ganancia a pleno, o lo automático si es más). La usan los
+## costos de decisiones y del Holding para no quedar regalados al principio.
+func earning_rate() -> float:
+	var potential := 0.0
+	for id in owned_ids():
+		potential += maxf(0.0, float(derive(id)["profit_sec"]))
+	return maxf(income_per_sec(), potential * 0.5)
 
 
 func gross_profit_per_sec() -> float:
@@ -609,7 +628,9 @@ func upgrade_cost(id: String, uid: String) -> int:
 	var def: Dictionary = data.business_by_id[id]
 	var u: Dictionary = data.upgrade_by_id[uid]
 	var lvl := int(biz[id]["upgrades"].get(uid, 0))
-	return Economy.to_int_ceil(float(def["level_cost_base"]) * float(u["cost_factor"]) * pow(float(u["cost_growth"]), lvl) * level_cost_multiplier())
+	# 15.4: las mejoras tienen su propia base (upgrade_cost_base); si falta, la de niveles.
+	var base := float(def.get("upgrade_cost_base", def["level_cost_base"]))
+	return Economy.to_int_ceil(base * float(u["cost_factor"]) * pow(float(u["cost_growth"]), lvl) * level_cost_multiplier())
 
 
 func upgrade_name(id: String, uid: String) -> String:
@@ -978,6 +999,8 @@ func metric(name: String) -> float:
 		"run_earnings": return float(economy.run_earned)
 		"lifetime_earnings": return float(economy.lifetime_earned)
 		"prestige_count": return float(prestige.get("count", 0))
+		"chain_levels": return float(ChainSystem.total_levels(self))
+		"chains_complete": return float(ChainSystem.complete_count(self))
 		"play_time": return float(stats.get("play_time", 0.0))
 	return counter(name)
 
@@ -1003,6 +1026,9 @@ func simulate(dt: float, offline := false) -> void:
 	Security.advance(self, dt, offline)
 	if not offline:
 		Engagement.advance(self, dt)
+		DilemmaSystem.advance(self, dt)
+		MagnateSystem.advance(self, dt)
+		HoldingSystem.advance(self, dt)
 	if not offline:
 		stats["play_time"] = float(stats.get("play_time", 0.0)) + dt
 		_progress_timer += dt
@@ -1106,6 +1132,9 @@ func to_dict() -> Dictionary:
 		"stage": stage,
 		"hard": hard.duplicate(true),
 		"engage": engage.duplicate(true),
+		"chains": chains.duplicate(true),
+		"story": story.duplicate(true),
+		"holding": holding.duplicate(true),
 	}
 
 
@@ -1178,6 +1207,9 @@ func from_dict(d: Dictionary) -> void:
 				rivals[r]["power"] = clampi(int(rivals[r]["power"]), 1, 10)
 	rival_log = d.get("rival_log", []) if d.get("rival_log") is Array else []
 	prestige = _merge(prestige, d.get("prestige"))
+	var src_p = d.get("prestige")
+	if src_p is Dictionary and int(src_p.get("rev", 1)) < PRESTIGE_REV:
+		_reset_old_prestige()
 	boosts = d.get("boosts", []) if d.get("boosts") is Array else []
 	tutorial = _merge(tutorial, d.get("tutorial"))
 	time_state = _merge(time_state, d.get("time"))
@@ -1194,7 +1226,24 @@ func from_dict(d: Dictionary) -> void:
 	if not engage["marks"] is Dictionary:
 		engage["marks"] = {}
 	engage["chests"] = maxi(0, int(engage["chests"]))
+	chains = ChainSystem.sanitize(self, d.get("chains"))
+	story = DilemmaSystem.sanitize(self, d.get("story"))
+	holding = HoldingSystem.sanitize(self, d.get("holding"))
 	invalidate()
+
+
+## 15.4: con la fórmula vieja (2·√(ganancias/4e9)) llegar a CABA daba miles
+## de puntos y todas las ventajas de una. Se reinician puntos y ventajas; se
+## conserva cuántos grupos fundaste. Queda un aviso para la pantalla de prestigio.
+func _reset_old_prestige() -> void:
+	var had := int(prestige.get("points", 0)) > 0 or int(prestige.get("spent", 0)) > 0
+	prestige["points"] = 0
+	prestige["spent"] = 0
+	prestige["perks"] = {}
+	prestige["rev"] = PRESTIGE_REV
+	if had:
+		prestige["reset_notice"] = true
+		add_milestone("15.4: se reinició el prestigio con el sistema nuevo (puntos por conquista).")
 
 
 ## 10.0: las partidas 0.7 empiezan de cero (Migrations._v3_to_v4); sólo se

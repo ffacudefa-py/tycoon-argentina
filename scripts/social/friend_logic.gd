@@ -100,6 +100,27 @@ static func ranking(me: Dictionary, friends: Array) -> Array:
 	return all
 
 
+## 15.4: quién te pasó y a quién pasaste en el ranking desde la última vez.
+## prev = {uid: estaba arriba tuyo}; los amigos nuevos no avisan nada.
+## Devuelve {passed_me: [empresas], i_passed: [empresas], state: {uid: bool}}.
+static func overtakes(prev: Dictionary, me: Dictionary, friends: Array) -> Dictionary:
+	var out := {"passed_me": [], "i_passed": [], "state": {}}
+	var mine := int(me.get("lifetime", 0))
+	for f in friends:
+		var uid := str(f.get("uid", ""))
+		if uid == "":
+			continue
+		var above := int(f.get("lifetime", 0)) > mine
+		out["state"][uid] = above
+		if not prev.has(uid):
+			continue
+		if above and not bool(prev[uid]):
+			out["passed_me"].append(str(f.get("company", "")))
+		elif not above and bool(prev[uid]):
+			out["i_passed"].append(str(f.get("company", "")))
+	return out
+
+
 # ------------------------------------------------------------ Firestore
 
 static func profile_of(m: GameModel, uid: String, code: String) -> Dictionary:

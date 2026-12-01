@@ -48,6 +48,8 @@ def main():
     d = os.path.join(ART, "avatars"); os.makedirs(d, exist_ok=True)
     for f in glob.glob(os.path.join(out, "sprites", "av_*.png")):
         shutil.copy(f, os.path.join(d, os.path.basename(f)[3:]))
+    # 15.4: los retratos de personajes y jefes los hace tools/art/bosses15.py
+    # (mismo estilo que los NPC); characters.px.js queda sólo como referencia.
     d = os.path.join(ART, "effects"); os.makedirs(d, exist_ok=True)
     for f in glob.glob(os.path.join(out, "anims", "*.png")):
         base = os.path.basename(f)[:-4]

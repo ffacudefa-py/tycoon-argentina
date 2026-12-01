@@ -37,6 +37,29 @@ Todo el arte, los sonidos, los nombres y las empresas son originales y ficticios
 Lo más nuevo arriba. Cada versión dice sólo lo que **agregó**: lo anterior sigue
 incluido. "Sin APK" = la versión existe en el código pero no se publicó.
 
+### 15.4 — dic 2026 · Prueba cerrada de Google Play
+- **Prestigio nuevo:** los puntos salen de lo conquistado (1–3 por provincia según la
+  región, +2 por región, +6 por toda la Argentina = 60 por partida completa) y no de la
+  plata ganada (antes miles al llegar a CABA). Ventajas nuevas: Red logística y Lobby
+  empresarial (300 puntos en total). Las partidas con prestigio viejo vuelven a 0 puntos
+  y 0 ventajas (se conservan los grupos fundados). Pantalla violeta con corona dorada,
+  tarjeta en Perfil y franja violeta al llegar a CABA.
+- **Seis magnates regionales** con apodo, retrato y sprite propio: «La Dama del Azúcar»,
+  «El Colorado», «La Condesa», «La Tormenta», «El Toro» y «El Lobo». Hacen jugadas
+  mientras peleás sus provincias, esperan en la última de su región, caen al
+  conquistarla (y le venden todo al Holding) y a veces pasan por la vereda del negocio.
+- **Decisiones con personajes** (Ramón, Gómez, Marta, Beto, Lola, el Tano, Don Aníbal):
+  16 dilemas con consecuencias que vuelven.
+- **Cadenas productivas:** 12 cadenas con 3 contratos cada una (+15/+20/+30 %).
+- **Rival final:** el Holding del Plata ataca con compras hostiles cuando conquistás todo;
+  contraoferta o pulseada, provincias tomadas, asamblea final e insignia Coronado de Gloria.
+- Perfil simplificado (cabecera, prestigio y 6 accesos), Negocios agrupados por región
+  con banners plegables, aviso cuando un amigo te pasa en el ranking, 8 logros nuevos,
+  guías (i) de las ventanas nuevas.
+- **Costos recalibrados:** abrir un negocio y sus primeros 25 niveles ya no son gratis
+  (de 45 s a 6 min de ganancia); las mejoras de los últimos negocios bajan de ~200 h a
+  ~10 h. El NOA quedó ~15 % más lento.
+
 ### 15.3 — 27 nov 2026 · Prueba cerrada de Google Play
 - Inicio sin sesión: INICIAR SESIÓN es el botón grande; JUGAR COMO INVITADO pasa a
   la fila chica junto a CONFIGURACIÓN (con cuenta se cuentan los días de la prueba).

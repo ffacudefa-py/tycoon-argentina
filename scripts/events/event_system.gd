@@ -48,6 +48,8 @@ static func eligible(m: GameModel) -> Array:
 	for e in cfg["events"]:
 		if active_ids.has(e["id"]) or e["id"] == m.events.get("last_id", ""):
 			continue
+		if e.get("story", false):
+			continue  # 15.4: sólo los disparan decisiones y el Holding
 		if m.stage < int(e["stage"]):
 			continue
 		if e["kind"] == "bad" and bad_active:
@@ -97,8 +99,49 @@ static func try_spawn(m: GameModel, forced_id := "") -> Dictionary:
 	return inst
 
 
+## 15.4: arranca un evento de historia (story=true) aunque ya haya otros
+## activos. bid = negocio afectado para targets "chosen" / "random_owned"
+## (vacío: uno propio al azar). Si ya estaba activo, se renueva su duración.
+static func start(m: GameModel, eid: String, bid := "") -> Dictionary:
+	if not m.data.event_by_id.has(eid):
+		return {}
+	var e: Dictionary = m.data.event_by_id[eid]
+	var kind := str(e["target"].get("businesses", ""))
+	var target_bid := ""
+	if kind == "random_owned" or kind == "chosen":
+		target_bid = bid
+		if target_bid == "" or not m.biz.has(target_bid) or not m.biz[target_bid]["owned"]:
+			var owned := m.owned_ids()
+			if owned.is_empty():
+				return {}
+			target_bid = owned[m.rng.randi() % owned.size()]
+	for inst in m.events["active"]:
+		if inst["id"] == eid and inst["business"] == target_bid:
+			inst["remaining"] = float(e["duration"])
+			m.events_changed.emit()
+			return inst
+	var inst := {"id": eid, "remaining": float(e["duration"]), "business": target_bid}
+	m.events["active"].append(inst)
+	m.invalidate()
+	var where := ""
+	if target_bid != "":
+		where = " (%s)" % m.data.business_by_id[target_bid]["name"]
+	m.notify.emit("%s%s: %s" % [e["name"], where, e["description"]], "bad" if e["kind"] == "bad" else "good")
+	m.events_changed.emit()
+	return inst
+
+
+static func end(m: GameModel, eid: String, bid := "") -> void:
+	var active: Array = m.events["active"]
+	for i in range(active.size() - 1, -1, -1):
+		if active[i]["id"] == eid and (bid == "" or active[i]["business"] == bid):
+			active.remove_at(i)
+	m.invalidate()
+	m.events_changed.emit()
+
+
 static func _has_target(m: GameModel, e: Dictionary) -> bool:
-	if e["target"].get("businesses", "") == "random_owned":
+	if e["target"].get("businesses", "") == "random_owned" or e["target"].get("all", false):
 		return true
 	for id in m.owned_ids():
 		if _matches(m, e["target"], id) or not _product_targets(m, e["target"], id).is_empty():
@@ -107,6 +150,8 @@ static func _has_target(m: GameModel, e: Dictionary) -> bool:
 
 
 static func _matches(m: GameModel, target: Dictionary, bid: String) -> bool:
+	if target.get("all", false):
+		return true
 	var tags: Array = m.data.business_by_id[bid]["tags"]
 	for t in target.get("business_tags", []):
 		if tags.has(t):
@@ -143,7 +188,7 @@ static func modifiers_for(m: GameModel, bid: String) -> Dictionary:
 			var target: Dictionary = part[0]
 			var eff: Dictionary = part[1]
 			var hit := false
-			if target.get("businesses", "") == "random_owned":
+			if target.get("businesses", "") in ["random_owned", "chosen"]:
 				hit = inst.get("business", "") == bid
 			else:
 				hit = _matches(m, target, bid)

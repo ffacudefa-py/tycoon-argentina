@@ -1225,6 +1225,128 @@
    },
    "tier": "diamante",
    "category": "aventura"
+  },
+  {
+   "id": "primer_contrato",
+   "name": "Primer contrato",
+   "description": "Firmá tu primer contrato en una cadena productiva.",
+   "icon": "camion",
+   "metric": "chain_levels",
+   "target": 1,
+   "reward": {
+    "income_seconds": 600,
+    "min": 5000
+   },
+   "tier": "bronce",
+   "category": "negocios"
+  },
+  {
+   "id": "alianza_estrategica",
+   "name": "Alianza estratégica",
+   "description": "Completá una cadena productiva (los 3 contratos).",
+   "icon": "check",
+   "metric": "chains_complete",
+   "target": 1,
+   "reward": {
+    "boost": {
+     "mult": 2.0,
+     "seconds": 1800
+    }
+   },
+   "tier": "plata",
+   "category": "negocios"
+  },
+  {
+   "id": "red_nacional",
+   "name": "Red nacional",
+   "description": "Completá 6 cadenas productivas en un mismo grupo.",
+   "icon": "mapa",
+   "metric": "chains_complete",
+   "target": 6,
+   "reward": {
+    "boost": {
+     "mult": 2.0,
+     "seconds": 3600
+    }
+   },
+   "tier": "oro",
+   "category": "negocios"
+  },
+  {
+   "id": "jefe_caido",
+   "name": "Jefe caído",
+   "description": "Vencé a un magnate conquistando la última provincia de su región.",
+   "icon": "trofeo",
+   "metric": "magnates_defeated",
+   "target": 1,
+   "reward": {
+    "income_seconds": 900,
+    "min": 10000
+   },
+   "tier": "bronce",
+   "category": "conquista"
+  },
+  {
+   "id": "sin_duenos",
+   "name": "Sin dueños",
+   "description": "Vencé 6 veces a los magnates regionales.",
+   "icon": "bandera",
+   "metric": "magnates_defeated",
+   "target": 6,
+   "reward": {
+    "boost": {
+     "mult": 2.0,
+     "seconds": 3600
+    }
+   },
+   "tier": "oro",
+   "category": "conquista"
+  },
+  {
+   "id": "muralla",
+   "name": "Muralla",
+   "description": "Defendé 10 provincias de las compras hostiles del Holding del Plata.",
+   "icon": "candado",
+   "metric": "holding_defenses",
+   "target": 10,
+   "reward": {
+    "boost": {
+     "mult": 2.0,
+     "seconds": 3600
+    }
+   },
+   "tier": "oro",
+   "category": "conquista"
+  },
+  {
+   "id": "buen_vecino",
+   "name": "Buen vecino",
+   "description": "Respondé 10 decisiones de los personajes.",
+   "icon": "persona",
+   "metric": "dilemmas",
+   "target": 10,
+   "reward": {
+    "income_seconds": 900,
+    "min": 10000
+   },
+   "tier": "bronce",
+   "category": "aventura"
+  },
+  {
+   "id": "cintura_politica",
+   "name": "Cintura política",
+   "description": "Contestá 25 jugadas de los magnates rivales.",
+   "icon": "rayo",
+   "metric": "rival_moves",
+   "target": 25,
+   "reward": {
+    "boost": {
+     "mult": 2.0,
+     "seconds": 1800
+    }
+   },
+   "tier": "plata",
+   "category": "aventura"
   }
  ]
 }

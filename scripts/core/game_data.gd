@@ -35,6 +35,19 @@ var daily_cfg := {}
 var achievements: Array = []
 var achievement_by_id := {}
 var mission_by_id := {}
+var chains_cfg := {}                ## 15.4 cadenas productivas (data/chains.json)
+var chains: Array = []
+var chain_by_id := {}
+var dilemmas_cfg := {}              ## 15.4 decisiones con personajes (data/dilemmas.json)
+var dilemmas: Array = []
+var dilemma_by_id := {}
+var holding_cfg := {}               ## 15.4 rival final (data/holding.json)
+var magnates_cfg := {}              ## 15.4 magnates regionales (data/magnates.json)
+var magnates: Array = []
+var magnate_by_id := {}
+var magnate_of_region := {}         ## id de región -> magnate
+var magnate_moves: Array = []
+var magnate_move_by_id := {}
 var errors: PackedStringArray = []
 
 
@@ -99,6 +112,36 @@ func load_from(dir: String) -> void:
 	for a in achievements:
 		achievement_by_id[a["id"]] = a
 
+	# 15.4: contenido opcional (si falta el archivo, el sistema queda apagado).
+	chains_cfg = _read_optional(dir + "/chains.json")
+	chains = chains_cfg.get("chains", [])
+	for c in chains:
+		chain_by_id[c["id"]] = c
+	dilemmas_cfg = _read_optional(dir + "/dilemmas.json")
+	dilemmas = dilemmas_cfg.get("dilemmas", [])
+	for d in dilemmas:
+		dilemma_by_id[d["id"]] = d
+	holding_cfg = _read_optional(dir + "/holding.json")
+	magnates_cfg = _read_optional(dir + "/magnates.json")
+	magnates = magnates_cfg.get("magnates", [])
+	for mg in magnates:
+		magnate_by_id[mg["id"]] = mg
+		magnate_of_region[mg["region"]] = mg
+	magnate_moves = magnates_cfg.get("moves", [])
+	for mv in magnate_moves:
+		magnate_move_by_id[mv["id"]] = mv
+	# Cada rival pertenece al magnate de su región; el de la provincia jefe
+	# (la última de la región) arranca más fuerte.
+	for r in rivals:
+		var z: Dictionary = zone_by_id.get(r["zones"][0], {})
+		var mg: Dictionary = magnate_of_region.get(z.get("region", ""), {})
+		if mg.is_empty():
+			continue
+		r["magnate"] = mg["id"]
+		if mg.get("boss_zone", "") == z["id"] and not r.get("boss", false):
+			r["boss"] = true
+			r["start_power"] = mini(10, int(r["start_power"]) + int(magnates_cfg.get("boss_power", 1)))
+
 	businesses = biz["businesses"]
 	for i in businesses.size():
 		var b: Dictionary = businesses[i]
@@ -150,6 +193,28 @@ func _validate() -> void:
 	for b in businesses:
 		if not zone_of_business.has(b["id"]):
 			errors.append("negocio %s sin provincia" % b["id"])
+	for c in chains:
+		for bid in c.get("members", []):
+			if not business_by_id.has(bid):
+				errors.append("cadena %s: negocio '%s' no existe" % [c["id"], bid])
+	for mg in magnates:
+		if not zone_by_id.has(mg.get("boss_zone", "")) or not region_by_id.has(mg.get("region", "")):
+			errors.append("magnate %s: región o provincia jefe inválida" % mg["id"])
+	for mv in magnate_moves:
+		for o in mv.get("options", []):
+			var ev = o.get("effects", {}).get("event")
+			if ev != null and not event_by_id.has(ev):
+				errors.append("jugada %s: evento '%s' no existe" % [mv["id"], ev])
+	for d in dilemmas:
+		if not dilemmas_cfg.get("characters", {}).has(d.get("character", "")):
+			errors.append("dilema %s: personaje desconocido" % d["id"])
+		if int(d.get("default", 0)) >= (d.get("options", []) as Array).size():
+			errors.append("dilema %s: opción por defecto inválida" % d["id"])
+		for o in d.get("options", []):
+			var eff: Dictionary = o.get("effects", {})
+			for sub in [eff, eff.get("chance", {}).get("win", {}), eff.get("chance", {}).get("lose", {})]:
+				if sub.has("event") and not event_by_id.has(sub["event"]):
+					errors.append("dilema %s: evento '%s' no existe" % [d["id"], sub["event"]])
 
 
 func _read(path: String) -> Variant:
@@ -163,6 +228,13 @@ func _read(path: String) -> Variant:
 		errors.append("%s línea %d: %s" % [path, json.get_error_line(), json.get_error_message()])
 		return null
 	return json.data
+
+
+func _read_optional(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var v = _read(path)
+	return v if v is Dictionary else {}
 
 
 ## Primer negocio (el de la primera provincia): arranca abierto en toda partida.

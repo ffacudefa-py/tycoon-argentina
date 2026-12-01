@@ -16,6 +16,7 @@ signal changed
 const STATE_PATH := "user://friends.cfg"
 const TIMEOUT := 20.0
 
+var _above := {}   ## 15.4: uid -> el amigo estaba arriba tuyo en el ranking (ver _check_overtakes)
 var project_id := ""
 ## off (sin cuenta verificada) · loading · ok · error
 var status := "off"
@@ -147,6 +148,7 @@ func refresh() -> Dictionary:
 	_busy = false
 	if r["ok"]:
 		last_error = ""
+		_check_overtakes()
 		_set_status("ok")
 		if PioneerRegistry.active():
 			register_pioneer()
@@ -616,20 +618,38 @@ func _set_status(s: String) -> void:
 	changed.emit()
 
 
+## 15.4: avisa si un amigo te pasó en el ranking (o si vos lo pasaste).
+func _check_overtakes() -> void:
+	var res := FriendLogic.overtakes(_above, me(), friends)
+	_above = res["state"]
+	_save_state()
+	var m := Game.m
+	if m == null:
+		return
+	for c in res["passed_me"]:
+		m.notify.emit("¡%s te pasó en el ranking de amigos! Hay que recuperar el puesto." % c, "bad")
+	for c in res["i_passed"]:
+		m.notify.emit("¡Pasaste a %s en el ranking de amigos!" % c, "reward")
+
+
 func _save_state() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("friends", "uid", _uid)
 	cfg.set_value("friends", "code", my_code)
 	cfg.set_value("friends", "sent", _sent)
+	cfg.set_value("friends", "above", _above)
 	cfg.save(STATE_PATH)
 
 
 func _load_state() -> void:
 	my_code = ""
 	_sent = {}
+	_above = {}
 	var cfg := ConfigFile.new()
 	if cfg.load(STATE_PATH) != OK or str(cfg.get_value("friends", "uid", "")) != _uid:
 		return
 	my_code = str(cfg.get_value("friends", "code", ""))
 	var s = cfg.get_value("friends", "sent", {})
 	_sent = s if s is Dictionary else {}
+	var ab = cfg.get_value("friends", "above", {})
+	_above = ab if ab is Dictionary else {}

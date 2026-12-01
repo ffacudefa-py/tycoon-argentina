@@ -190,9 +190,12 @@
   }
  ],
  "prestige": {
-  "_doc": "Puntos = floor(2 * sqrt(ganancias de la partida / divisor)) menos los ya obtenidos en esa partida. Cada punto ganado (gastado o no) da +bonus_per_point a todos los ingresos.",
+  "_doc": "15.4: los puntos salen de lo que conquistaste en la partida, no de la plata ganada (con la fórmula vieja, 2·√(ganancias/4e9), llegar a CABA daba miles de puntos y se compraban todas las ventajas de una). Cada provincia conquistada da province_points según su región, cada región completa suma region_complete_points y toda la Argentina argentina_points. Cada punto ganado (gastado o no) da +bonus_per_point a todos los ingresos. suggest_zone: al abrir esa provincia aparece el aviso violeta para fundar un nuevo grupo.",
   "min_stage": 4,
-  "divisor": 4000000000,
+  "province_points": {"noa": 1, "nea": 1, "cuyo": 2, "patagonia": 2, "pampeana": 3, "centro": 3},
+  "region_complete_points": 2,
+  "argentina_points": 6,
+  "suggest_zone": "caba",
   "bonus_per_point": 0.02,
   "perks": [
    {
@@ -272,6 +275,28 @@
        "almazara"
       ]
      ]
+    }
+   },
+   {
+    "id": "logistica",
+    "name": "Red logística",
+    "icon": "camion",
+    "description": "-15 % en el costo de los contratos de las cadenas productivas por nivel.",
+    "max_level": 3,
+    "cost": 4,
+    "effects": {
+     "chain_cost": 0.15
+    }
+   },
+   {
+    "id": "lobby",
+    "name": "Lobby empresarial",
+    "icon": "corona",
+    "description": "El Holding del Plata arranca con 1 de resistencia menos por nivel.",
+    "max_level": 2,
+    "cost": 6,
+    "effects": {
+     "holding_health": 1
     }
    }
   ]

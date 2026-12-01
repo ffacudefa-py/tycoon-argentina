@@ -150,6 +150,7 @@ static func conquer(m: GameModel, zid: String) -> void:
 	m.notify.emit("¡%s es tuya! +%d %% en %s." % [z["name"], int(round(float(m.data.world.get("province_bonus", 0.0)) * 100)), region["name"]], "good")
 	m.celebrate.emit("conquest", {"zone": zid})
 	Engagement.grant_chest(m, "Premio por conquistar %s." % z["name"])
+	MagnateSystem.on_conquer(m, zid)
 	if not was_complete and region_complete(m, z["region"]):
 		m.add_milestone("Conquistaste toda la región %s." % region["name"])
 		m.notify.emit("¡Región %s completa! %s: +%d %% en todos tus negocios." % [region["name"], region["star_product"], int(round(float(region.get("bonus", 0.0)) * 100))], "reward")

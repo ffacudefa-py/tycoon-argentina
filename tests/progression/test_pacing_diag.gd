@@ -24,9 +24,13 @@ func test_diagnostico_ritmo() -> void:
 	bot.decide_every = 1.0
 	var info := {}   ## zid -> {open, ready, maxed, conq, idle}
 	var step := 10.0
+	var last_stage := m.stage
 	while bot.t < hours * 3600.0:
 		var money_before := float(m.economy.money)
 		bot.play(step, 0.2)
+		if m.stage != last_stage:
+			last_stage = m.stage
+			print("    etapa %d a las %s · ganado %s · puntos de prestigio %d (fórmula vieja %d)" % [m.stage, Fmt.duration(bot.t), Fmt.money(m.economy.run_earned), PrestigeSystem.pending_points(m), int(floor(2.0 * sqrt(float(m.economy.run_earned) / 4.0e9)))])
 		for z in data().zones:
 			var zid: String = z["id"]
 			var bid: String = z["business"]

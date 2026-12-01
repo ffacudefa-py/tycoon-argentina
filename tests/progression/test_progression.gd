@@ -83,7 +83,7 @@ func test_stage_progression() -> void:
 
 func test_zone_unlock() -> void:
 	var m := make_model()
-	m.economy.earn(1_000_000, "test")
+	m.economy.earn(100_000_000, "test")
 	check(not m.unlock_zone(Z1)["ok"], "la segunda provincia requiere conquistar la primera")
 	conquer(m, B0)
 	check(m.unlock_zone(Z1)["ok"], "conquistada la primera, se abre la segunda")
@@ -182,7 +182,7 @@ func test_events_spawn_and_clamp() -> void:
 
 func test_supply_failure_resolution() -> void:
 	var m := make_model(5)
-	m.economy.reset_run(100_000)
+	m.economy.reset_run(100_000_000)
 	conquer(m, B0)
 	m.buy_business(B1)
 	var inst := EventSystem.try_spawn(m, "falla_suministro")

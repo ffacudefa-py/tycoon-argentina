@@ -273,6 +273,36 @@ func _on_celebrate(kind: String, info: Dictionary) -> void:
 			Sfx.play("whoosh")
 		"campaign":
 			Sfx.play("buy")
+		"chain":
+			Sfx.play("upgrade")
+			Sfx.vibrate(40)
+			fx.sparkle_burst(fx_center())
+		"dilemma":
+			Sfx.play("event")
+		"magnate":
+			# Un momento después, para no taparle la llegada al negocio nuevo.
+			var mid := str(info.get("id", ""))
+			var phase := str(info.get("phase", ""))
+			Sfx.play("event" if phase == "intro" else "tier")
+			if phase == "defeat":
+				fx.confetti_burst(fx_center())
+			get_tree().create_timer(1.6).timeout.connect(func() -> void:
+				if phase == "intro":
+					MagnateModal.intro(mid)
+				else:
+					MagnateModal.defeat(mid))
+		"holding":
+			match str(info.get("phase", "")):
+				"attack":
+					Sfx.play("event")
+					Sfx.vibrate(80)
+				"defended":
+					Sfx.play("tier")
+					fx.sparkle_burst(fx_center())
+				"defeated":
+					Sfx.play("tier")
+					Sfx.vibrate(120)
+					fx.confetti_burst(fx_center())
 
 
 func fx_center() -> Vector2:

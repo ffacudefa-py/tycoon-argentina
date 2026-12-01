@@ -1,0 +1,216 @@
+{
+ "_doc": "15.4 Decisiones con personajes. Cada interval_min..interval_max segundos de juego (sólo con la app abierta, desde min_businesses negocios) llega un dilema: un personaje plantea algo y elegís una opción. Si no contestás en expire_seconds se aplica la opción 'default'. Efectos de una opción (todos opcionales): money (segundos de ganancia: + cobra, - paga; si no te alcanza la opción queda deshabilitada), boost {mult, seconds}, event (id de un evento de events.json con story=true), rival (suma al poder del rival de la provincia en disputa), share (suma cuota en la provincia en disputa), chest (cofres), flag (marca para dilemas que vienen después), chance {p, win, lose, win_text, lose_text} (sorteo). requires / forbids: flags necesarias / que lo impiden. once: sale una sola vez por cuenta. stage: etapa mínima. Ver scripts/events/dilemma_system.gd.",
+ "interval_min": 480,
+ "interval_max": 840,
+ "first_delay": 360,
+ "expire_seconds": 300,
+ "min_businesses": 2,
+ "min_money": 200,
+ "characters": {
+  "ramon": {"name": "Ramón", "role": "Productor de Santiago del Estero", "portrait": "ramon"},
+  "gomez": {"name": "Inspector Gómez", "role": "Rentas provinciales", "portrait": "gomez"},
+  "marta": {"name": "Marta Ledesma", "role": "Intendenta", "portrait": "marta"},
+  "beto": {"name": "Beto Funes", "role": "Delegado del sindicato", "portrait": "beto"},
+  "lola": {"name": "Lola Ibarra", "role": "Periodista de la radio local", "portrait": "lola"},
+  "tano": {"name": "El Tano", "role": "Proveedor «sin factura»", "portrait": "tano"},
+  "anibal": {"name": "Don Aníbal", "role": "Meteorólogo del pueblo", "portrait": "anibal"},
+  "varela": {"name": "Ignacio Varela", "role": "Presidente del Holding del Plata", "portrait": "varela"}
+ },
+ "dilemmas": [
+  {
+   "id": "ramon_prestamo",
+   "character": "ramon",
+   "stage": 1,
+   "once": true,
+   "text": "«Se me vienen encima las cuotas del tractor y la cosecha todavía no está. ¿Me da una mano, patrón? Le devuelvo cada peso.»",
+   "default": 2,
+   "options": [
+    {"label": "Prestarle la plata", "effects": {"money": -300, "flag": "ramon_ayudado"}, "result": "Ramón te aprieta la mano: «No me voy a olvidar»."},
+    {"label": "Comprarle el campo barato", "effects": {"money": -120, "share": 0.06, "flag": "ramon_vendio"}, "result": "Te quedás con el campo y con su clientela. Ramón se va callado."},
+    {"label": "No meterte", "effects": {}, "result": "Ramón se va a buscar suerte a otro lado."}
+   ]
+  },
+  {
+   "id": "ramon_cosecha",
+   "character": "ramon",
+   "stage": 2,
+   "once": true,
+   "requires": ["ramon_ayudado"],
+   "text": "«¡Cosecha récord, patrón! Le traigo lo que le debo... ¿o prefiere que lo ponga en el campo y seamos socios?»",
+   "default": 0,
+   "options": [
+    {"label": "Cobrar con intereses", "effects": {"money": 600}, "result": "Ramón cumplió. Palabra de santiagueño."},
+    {"label": "Hacerte socio", "effects": {"chest": 1, "flag": "ramon_socio"}, "result": "«Socios, entonces. Va a ver lo que es trabajar con ganas.»"}
+   ]
+  },
+  {
+   "id": "ramon_capataz",
+   "character": "ramon",
+   "stage": 3,
+   "once": true,
+   "requires": ["ramon_socio"],
+   "text": "«Junté una cuadrilla de primera para la temporada. ¿Los mando a sus campos?»",
+   "default": 0,
+   "options": [
+    {"label": "¡Que vengan!", "effects": {"event": "story_capataz"}, "result": "La cuadrilla de Ramón levanta la cosecha en tiempo récord."},
+    {"label": "Que trabajen para afuera", "effects": {"money": 400}, "result": "Ramón alquila la cuadrilla y te pasa tu parte."}
+   ]
+  },
+  {
+   "id": "ramon_radio",
+   "character": "ramon",
+   "stage": 2,
+   "once": true,
+   "requires": ["ramon_vendio"],
+   "text": "Ramón contó en la radio cómo le compraste el campo. El pueblo habla y tus clientes dudan.",
+   "default": 1,
+   "options": [
+    {"label": "Pagar una campaña", "effects": {"money": -180}, "result": "La campaña tapa el ruido. Por ahora."},
+    {"label": "Aguantar el chubasco", "effects": {"event": "story_mala_prensa"}, "result": "Durante un rato, te miran con mala cara."}
+   ]
+  },
+  {
+   "id": "gomez_visita",
+   "character": "gomez",
+   "stage": 1,
+   "text": "«Buenas. Vengo por unos papeles que no cierran. Nada grave... si lo arreglamos hoy.»",
+   "default": 0,
+   "options": [
+    {"label": "Pagar la multa", "effects": {"money": -150}, "result": "Gómez sella todo y se va silbando."},
+    {"label": "Contratar un contador", "effects": {"money": -90, "flag": "contador"}, "result": "El contador ordena los papeles. Gómez se va con las manos vacías."},
+    {"label": "Discutir", "effects": {"chance": {"p": 0.5, "win": {}, "lose": {"money": -360}, "win_text": "Tenías razón: Gómez pide disculpas.", "lose_text": "Gómez encontró más papeles. Multa doble."}}}
+   ]
+  },
+  {
+   "id": "contador_ahorro",
+   "character": "gomez",
+   "stage": 2,
+   "once": true,
+   "requires": ["contador"],
+   "text": "Gómez vuelve, pero tu contador lo espera con todo en regla... y encontró impuestos que pagaste de más.",
+   "default": 0,
+   "options": [
+    {"label": "Pedir la devolución", "effects": {"money": 400}, "result": "Te devuelven lo pagado de más. Gómez no lo puede creer."}
+   ]
+  },
+  {
+   "id": "marta_fiesta",
+   "character": "marta",
+   "stage": 2,
+   "text": "«Se viene la fiesta provincial y queremos que tu empresa sea la auspiciante principal. Tu marca en el escenario, en la radio, en todos lados.»",
+   "default": 1,
+   "options": [
+    {"label": "Auspiciar la fiesta", "effects": {"money": -240, "event": "story_fiesta", "flag": "marta_amiga"}, "result": "Tu marca en el escenario mayor: todos tus negocios venden más."},
+    {"label": "Esta vez no", "effects": {}, "result": "Marta lo anota. Habrá otras fiestas."}
+   ]
+  },
+  {
+   "id": "marta_terreno",
+   "character": "marta",
+   "stage": 3,
+   "once": true,
+   "requires": ["marta_amiga"],
+   "text": "«Por todo lo que hiciste por el pueblo, hay un terreno fiscal libre al lado de tu planta. Es tuyo si lo querés.»",
+   "default": 0,
+   "options": [
+    {"label": "Aceptarlo", "effects": {"chest": 2}, "result": "Ampliás la planta sin gastar un peso."},
+    {"label": "Que se haga una licitación", "effects": {"share": 0.08, "rival": -1}, "result": "La gente valora la transparencia: ganás clientes y el rival queda mal parado."}
+   ]
+  },
+  {
+   "id": "beto_paritaria",
+   "character": "beto",
+   "stage": 2,
+   "text": "«Los muchachos están laburando como nunca. Queremos un aumento o paramos.»",
+   "default": 2,
+   "options": [
+    {"label": "Dar el aumento", "effects": {"money": -200, "event": "story_equipo"}, "result": "El equipo vuelve con todo: todos tus negocios trabajan más rápido."},
+    {"label": "Negociar", "effects": {"chance": {"p": 0.6, "win": {"money": -80}, "lose": {"event": "story_paro"}, "win_text": "Acuerdo a mitad de camino: todos contentos.", "lose_text": "No hubo acuerdo: paro en uno de tus negocios."}}},
+    {"label": "Negarte", "effects": {"event": "story_paro"}, "result": "Paro: uno de tus negocios trabaja a media máquina."}
+   ]
+  },
+  {
+   "id": "lola_nota",
+   "character": "lola",
+   "stage": 1,
+   "text": "«Hola, te llamo de la radio. ¿Venís mañana a contar cómo arrancaste? La gente quiere conocer a los emprendedores del pueblo.»",
+   "default": 2,
+   "options": [
+    {"label": "Ir a la nota", "effects": {"event": "story_fama"}, "result": "Contaste tu historia en la radio. La gente se acerca a comprar."},
+    {"label": "Publicidad contra el rival", "effects": {"money": -150, "rival": -2}, "result": "Tus avisos le sacan clientes al rival."},
+    {"label": "No ir", "effects": {}, "result": "Lola llama a otro."}
+   ]
+  },
+  {
+   "id": "tano_oferta",
+   "character": "tano",
+   "stage": 1,
+   "text": "«Tengo mercadería a mitad de precio, maestro. Eso sí: sin factura, sin preguntas.»",
+   "default": 1,
+   "options": [
+    {"label": "Comprarle", "effects": {"event": "story_mercaderia_barata", "flag": "tano_negro"}, "result": "La mercadería sale a mitad de precio un rato. Ojalá no pase nada."},
+    {"label": "No, gracias", "effects": {}, "result": "«Usted se lo pierde», dice el Tano, y se va."}
+   ]
+  },
+  {
+   "id": "tano_cae",
+   "character": "gomez",
+   "stage": 2,
+   "once": true,
+   "requires": ["tano_negro"],
+   "text": "«Agarramos al Tano. En su libreta aparece tu empresa. ¿Me explicás esas compras?»",
+   "default": 0,
+   "options": [
+    {"label": "Pagar y regularizar", "effects": {"money": -400}, "result": "Pagás la multa y te sacás el problema de encima."},
+    {"label": "Hacerte el distraído", "effects": {"chance": {"p": 0.4, "win": {}, "lose": {"money": -800}, "win_text": "Gómez no puede probar nada. Esta vez zafaste.", "lose_text": "Gómez encontró las compras truchas. Multa grande."}}}
+   ]
+  },
+  {
+   "id": "anibal_sequia",
+   "character": "anibal",
+   "stage": 1,
+   "text": "«Mire, yo no fallo nunca: se viene una seca bárbara. Si fuera usted, pondría riego.»",
+   "default": 1,
+   "options": [
+    {"label": "Invertir en riego", "effects": {"money": -150}, "result": "Pusiste riego. Si viene la seca, estás cubierto."},
+    {"label": "Arriesgarte", "effects": {"chance": {"p": 0.5, "win": {}, "lose": {"event": "story_sequia"}, "win_text": "Llovió a tiempo. Don Aníbal dice que fue suerte.", "lose_text": "Llegó la seca: el campo rinde mucho menos un rato."}}}
+   ]
+  },
+  {
+   "id": "anibal_lluvia",
+   "character": "anibal",
+   "stage": 2,
+   "text": "«Se vienen lluvias buenas, de esas que hacen crecer todo. Es el momento de sembrar más.»",
+   "default": 1,
+   "options": [
+    {"label": "Sembrar más", "effects": {"money": -120, "chance": {"p": 0.7, "win": {"event": "story_capataz"}, "lose": {}, "win_text": "Don Aníbal acertó: tus campos explotan de producción.", "lose_text": "Esta vez falló. La siembra no rindió."}}},
+    {"label": "Seguir como siempre", "effects": {}, "result": "Seguís con lo tuyo."}
+   ]
+  },
+  {
+   "id": "varela_oferta",
+   "character": "varela",
+   "stage": 5,
+   "once": true,
+   "text": "«Lindo imperio armaste. El Holding del Plata te compra la mitad: un cheque grande, ahora, y te olvidás de los problemas.»",
+   "default": 0,
+   "options": [
+    {"label": "Ni loco", "effects": {"flag": "varela_enemigo"}, "result": "Varela sonríe: «Ya nos vamos a volver a ver»."},
+    {"label": "Aceptar el cheque", "effects": {"money": 1200, "flag": "varela_socio"}, "result": "Cobrás el cheque. Varela ahora sabe todo de tus negocios."}
+   ]
+  },
+  {
+   "id": "varela_espia",
+   "character": "lola",
+   "stage": 6,
+   "once": true,
+   "requires": ["varela_socio"],
+   "text": "«Me llegó un dato: el Holding del Plata usa tus números para preparar una compra hostil. ¿Lo sacamos al aire?»",
+   "default": 0,
+   "options": [
+    {"label": "Sacarlo al aire", "effects": {"event": "story_fama", "flag": "varela_expuesto"}, "result": "El escándalo debilita al Holding antes de que ataque."},
+    {"label": "Mejor no", "effects": {}, "result": "Lola guarda el dato. Varela sigue con su plan."}
+   ]
+  }
+ ]
+}

@@ -74,7 +74,7 @@ static func build() -> Theme:
 
 	# Paneles
 	for pair in [["Card", "panel.png", 9], ["DarkCard", "panel_dark.png", 9], ["WhiteCard", "panel_white.png", 9],
-			["GoldCard", "panel_gold.png", 9], ["SlateCard", "panel_slate.png", 9], ["Inset", "inset.png", 3], ["InsetDark", "inset_dark.png", 3]]:
+			["GoldCard", "panel_gold.png", 9], ["RoyalCard", "panel_royal.png", 9], ["SlateCard", "panel_slate.png", 9], ["Inset", "inset.png", 3], ["InsetDark", "inset_dark.png", 3]]:
 		th.set_type_variation(pair[0], "PanelContainer")
 		var box := _box("ui/" + pair[1], pair[2], pair[2] + 1)
 		if pair[0] == "SlateCard":

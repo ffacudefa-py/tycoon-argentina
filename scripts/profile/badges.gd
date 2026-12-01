@@ -13,12 +13,18 @@ extends RefCounted
 
 const MAX_SHOWN := 3
 
-## Especiales: no se pueden conseguir jugando, así que sólo se listan si se tienen.
+## Especiales: no salen de los logros, así que sólo se listan si se tienen.
 const SPECIAL := {
 	"pionero": {
 		"name": "Pionero",
 		"description": "Probó Coronados de Gloria en la prueba cerrada, antes del lanzamiento. ¡Gracias por ayudarnos a construirlo!",
 		"icon": "bandera",
+	},
+	# 15.4: se gana venciendo al Holding del Plata (HoldingSystem.final_assembly).
+	"coronado": {
+		"name": "Coronado de Gloria",
+		"description": "Conquistó toda la Argentina y sacó al Holding del Plata del país en la asamblea final.",
+		"icon": "corona",
 	},
 }
 

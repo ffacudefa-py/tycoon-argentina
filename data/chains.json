@@ -1,0 +1,95 @@
+{
+ "_doc": "15.4 Cadenas productivas: negocios de distintas provincias que se abastecen entre sí. Cada cadena tiene 3 contratos (niveles). Para firmar el contrato N todos los negocios de la cadena tienen que estar abiertos y en el nivel levels[N].min_level o más; cuesta cost_seconds × (ganancia/s sumada de esos negocios). Cada contrato suma bonus a los ingresos de todos los negocios de la cadena (se suman entre cadenas). Se pierden al fundar un nuevo grupo (prestigio). Ver scripts/economy/chain_system.gd.",
+ "min_cost": 500,
+ "levels": [
+  {"name": "Acuerdo", "min_level": 25, "cost_seconds": 240, "bonus": 0.15},
+  {"name": "Contrato", "min_level": 50, "cost_seconds": 600, "bonus": 0.2},
+  {"name": "Alianza", "min_level": 100, "cost_seconds": 1500, "bonus": 0.3}
+ ],
+ "chains": [
+  {
+   "id": "empanada_nortena",
+   "name": "Empanada norteña",
+   "icon": "p_empanada",
+   "description": "Papas de Jujuy, pimientos de Salta y la empanada tucumana en el mismo horno.",
+   "members": ["papas_andinas", "bodega_torrontes", "citricola"]
+  },
+  {
+   "id": "oro_verde",
+   "name": "Oro verde",
+   "icon": "p_aceite_oliva",
+   "description": "Las aceitunas de La Rioja van directo a la almazara de Catamarca.",
+   "members": ["olivar", "almazara"]
+  },
+  {
+   "id": "ruta_algodon",
+   "name": "Ruta del algodón",
+   "icon": "p_algodon",
+   "description": "El algodón de Santiago y Formosa se desmota en Chaco.",
+   "members": ["algodonal", "bananal", "desmotadora"]
+  },
+  {
+   "id": "arroz_litoral",
+   "name": "Arroz del Litoral",
+   "icon": "p_arroz",
+   "description": "Lo que siembra Corrientes lo muele Entre Ríos.",
+   "members": ["arrocera", "molino_arrocero"]
+  },
+  {
+   "id": "ronda_mate",
+   "name": "Ronda de mate",
+   "icon": "p_te",
+   "description": "Yerba de Corrientes y Misiones secada y envasada por la misma mano.",
+   "members": ["arrocera", "yerbatal"]
+  },
+  {
+   "id": "ruta_vino",
+   "name": "Ruta del vino",
+   "icon": "p_vino",
+   "description": "Torrontés de altura, uvas de San Juan y Malbec mendocino en la misma carta.",
+   "members": ["bodega_torrontes", "pasas", "bodega_malbec"]
+  },
+  {
+   "id": "lomo_al_hilo",
+   "name": "Del lomo al hilo",
+   "icon": "p_lana",
+   "description": "La esquila de Santa Cruz alimenta los telares de Chubut.",
+   "members": ["estancia_ovina", "lanera"]
+  },
+  {
+   "id": "frutas_valle",
+   "name": "Frutas del Valle",
+   "icon": "p_manzana",
+   "description": "Peras de Río Negro, manzanas de Neuquén y limones tucumanos en el mismo camión frigorífico.",
+   "members": ["chacra_peras", "manzanas", "citricola"]
+  },
+  {
+   "id": "hecho_en_el_sur",
+   "name": "Hecho en el Sur",
+   "icon": "p_televisor",
+   "description": "Aluminio de Chubut y gas de Neuquén para la planta fueguina.",
+   "members": ["lanera", "manzanas", "electronica"]
+  },
+  {
+   "id": "asado_completo",
+   "name": "Asado completo",
+   "icon": "p_carne",
+   "description": "Novillo pampeano, frigorífico puntano y un Malbec para acompañar.",
+   "members": ["estancia_ganadera", "frigorifico", "bodega_malbec"]
+  },
+  {
+   "id": "picada_criolla",
+   "name": "Picada criolla",
+   "icon": "p_salame",
+   "description": "Salame de Colonia Caroya, quesos santafesinos y aceitunas riojanas.",
+   "members": ["salames", "usina_lactea", "olivar"]
+  },
+  {
+   "id": "desayuno_porteno",
+   "name": "Desayuno porteño",
+   "icon": "medialuna",
+   "description": "Harina bonaerense, leche santafesina y yerba misionera: medialunas con café con leche o mate.",
+   "members": ["molino_harinero", "usina_lactea", "yerbatal", "panaderia"]
+  }
+ ]
+}

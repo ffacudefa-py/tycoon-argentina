@@ -556,8 +556,20 @@ static func rival_card(rid: String) -> Control:
 	var card := U.panel("Inset")
 	var col := U.vbox(3)
 	card.add_child(col)
+	# 15.4: la cara del magnate dueño del rival, con su apodo y una frase.
+	var mg := MagnateSystem.for_rival(m, rid)
+	if not mg.is_empty():
+		var who := U.hbox(6)
+		who.add_child(DilemmaModal.portrait(str(mg.get("portrait", mg["id"])), 40))
+		var wc := U.vbox(0)
+		wc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var boss: bool = r.get("boss", false)
+		wc.add_child(U.label(("JEFE: " if boss else "") + MagnateSystem.full_name(mg), U.SIZE_SMALL, U.RED if boss else U.TEXT, true))
+		wc.add_child(U.para("«%s»" % MagnateSystem.quote(m, mg, rid), U.SIZE_SMALL, U.TEXT_SOFT))
+		who.add_child(wc)
+		col.add_child(who)
 	var top := U.hbox(4)
-	var n := U.label(r["name"], U.SIZE_SMALL, U.TEXT, true)
+	var n := U.label(r["name"] + ((" · " + str(mg["group"])) if not mg.is_empty() else ""), U.SIZE_SMALL, U.TEXT, true)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
 	top.add_child(n)

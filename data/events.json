@@ -1,5 +1,5 @@
 {
- "_doc": "Eventos temporales. Se sortean con pesos (weight) cada interval_min..interval_max segundos de juego (solo con la app abierta). Efectos: demand (multiplica clientes de productos con product_tags), revenue / speed / cost (multiplican sobre negocios con business_tags). 'random_owned' elige un negocio propio al azar. Las decisiones (choices) son opcionales: si no decidís, el evento termina solo al vencer su duración.",
+ "_doc": "Eventos temporales. Se sortean con pesos (weight) cada interval_min..interval_max segundos de juego (solo con la app abierta). Efectos: demand (multiplica clientes de productos con product_tags), revenue / speed / cost (multiplican sobre negocios con business_tags). 'random_owned' elige un negocio propio al azar. Las decisiones (choices) son opcionales: si no decidís, el evento termina solo al vencer su duración. 15.4: los eventos con story=true nunca salen por sorteo: los disparan las decisiones (data/dilemmas.json) y el Holding del Plata. target {all: true} = todos los negocios; businesses 'chosen' = el negocio que elige quien lo dispara.",
  "interval_min": 150,
  "interval_max": 300,
  "first_event_delay": 240,
@@ -308,6 +308,247 @@
     "target": 40,
     "chests": 1
    }
+  },
+  {
+   "id": "story_fiesta",
+   "name": "Fiesta auspiciada",
+   "icon": "bandera",
+   "description": "Tu marca en el escenario mayor: todos tus negocios venden 30 % más.",
+   "duration": 480,
+   "kind": "good",
+   "target": {
+    "all": true
+   },
+   "effects": {
+    "revenue": 1.3
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_fama",
+   "name": "Tu nota en la radio",
+   "icon": "estrella",
+   "description": "Todo el pueblo habla de vos: tus negocios venden 25 % más.",
+   "duration": 360,
+   "kind": "good",
+   "target": {
+    "all": true
+   },
+   "effects": {
+    "revenue": 1.25
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_equipo",
+   "name": "Equipo motivado",
+   "icon": "persona",
+   "description": "Con el aumento, el equipo trabaja 25 % más rápido en todos tus negocios.",
+   "duration": 600,
+   "kind": "good",
+   "target": {
+    "all": true
+   },
+   "effects": {
+    "speed": 1.25
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_paro",
+   "name": "Paro",
+   "icon": "alerta",
+   "description": "El sindicato paró: un negocio trabaja a media máquina.",
+   "duration": 240,
+   "kind": "bad",
+   "target": {
+    "businesses": "random_owned"
+   },
+   "effects": {
+    "speed": 0.5
+   },
+   "choices": [
+    {
+     "id": "acuerdo",
+     "label": "Llegar a un acuerdo",
+     "cost_income_seconds": 60,
+     "result": "end"
+    },
+    {
+     "id": "esperar",
+     "label": "Esperar",
+     "cost_income_seconds": 0,
+     "result": "keep"
+    }
+   ],
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_mercaderia_barata",
+   "name": "Mercadería del Tano",
+   "icon": "camion",
+   "description": "Mercadería a mitad de precio en todos tus negocios. ¡Llená el depósito!",
+   "duration": 240,
+   "kind": "good",
+   "target": {
+    "all": true
+   },
+   "effects": {
+    "cost": 0.5
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_sequia",
+   "name": "Sequía",
+   "icon": "sol",
+   "description": "No llueve: los campos rinden 40 % menos.",
+   "duration": 360,
+   "kind": "bad",
+   "target": {
+    "business_tags": [
+     "campo",
+     "agro"
+    ]
+   },
+   "effects": {
+    "speed": 0.6
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_capataz",
+   "name": "Cuadrilla de Ramón",
+   "icon": "persona",
+   "description": "La cuadrilla levanta la cosecha: campos y fincas trabajan 40 % más rápido.",
+   "duration": 900,
+   "kind": "good",
+   "target": {
+    "business_tags": [
+     "campo",
+     "agro"
+    ]
+   },
+   "effects": {
+    "speed": 1.4
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_mala_prensa",
+   "name": "Mala prensa",
+   "icon": "alerta",
+   "description": "El pueblo habla mal de vos: tus negocios venden 15 % menos.",
+   "duration": 300,
+   "kind": "bad",
+   "target": {
+    "all": true
+   },
+   "effects": {
+    "revenue": 0.85
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_opa",
+   "name": "Compra hostil",
+   "icon": "corona",
+   "description": "El Holding del Plata le roba clientes a este negocio: vende 40 % menos hasta que lo defiendas.",
+   "duration": 300,
+   "kind": "bad",
+   "target": {
+    "businesses": "chosen"
+   },
+   "effects": {
+    "revenue": 0.6
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_guerra_precios",
+   "name": "Guerra de precios",
+   "icon": "alerta",
+   "description": "El rival bajó los precios: tu negocio vende 20 % menos un rato.",
+   "duration": 240,
+   "kind": "bad",
+   "target": {
+    "businesses": "chosen"
+   },
+   "effects": {
+    "revenue": 0.8
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_sin_personal",
+   "name": "Falta personal",
+   "icon": "persona",
+   "description": "Te sacaron un empleado: tu negocio trabaja 30 % más lento hasta que entrenás a otro.",
+   "duration": 300,
+   "kind": "bad",
+   "target": {
+    "businesses": "chosen"
+   },
+   "effects": {
+    "speed": 0.7
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_rumor",
+   "name": "Rumor del rival",
+   "icon": "alerta",
+   "description": "Corre un rumor sobre tu mercadería: tu negocio vende 20 % menos un rato.",
+   "duration": 240,
+   "kind": "bad",
+   "target": {
+    "businesses": "chosen"
+   },
+   "effects": {
+    "revenue": 0.8
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
+  },
+  {
+   "id": "story_proveedor_caro",
+   "name": "Proveedor caro",
+   "icon": "camion",
+   "description": "El rival compró a tu proveedor: la mercadería sale 30 % más cara un rato.",
+   "duration": 300,
+   "kind": "bad",
+   "target": {
+    "businesses": "chosen"
+   },
+   "effects": {
+    "cost": 1.3
+   },
+   "weight": 0,
+   "stage": 1,
+   "story": true
   }
  ],
  "inflation": {

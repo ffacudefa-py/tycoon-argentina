@@ -103,10 +103,10 @@
    "province": "jujuy",
    "region": "noa",
    "cycle": 1.7,
-   "level_cost_base": 32.1,
-   "level_cost_growth": 1.145,
+   "level_cost_base": 5444.0,
+   "level_cost_growth": 1.0807,
    "unlock": {
-    "cost": 419,
+    "cost": 688500.0,
     "stage": 1,
     "requires": {
      "business": "algodonal",
@@ -194,7 +194,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 32.441
   },
   {
    "id": "almazara",
@@ -203,10 +204,10 @@
    "province": "catamarca",
    "region": "noa",
    "cycle": 2.4,
-   "level_cost_base": 172,
-   "level_cost_growth": 1.14,
+   "level_cost_base": 52740.0,
+   "level_cost_growth": 1.0682,
    "unlock": {
-    "cost": 1760,
+    "cost": 4974831.0,
     "stage": 1,
     "requires": {
      "business": "papas_andinas",
@@ -294,7 +295,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 120.522
   },
   {
    "id": "olivar",
@@ -303,10 +305,10 @@
    "province": "la_rioja",
    "region": "noa",
    "cycle": 3.6,
-   "level_cost_base": 736,
-   "level_cost_growth": 1.136,
+   "level_cost_base": 350203.0,
+   "level_cost_growth": 1.0584,
    "unlock": {
-    "cost": 7360,
+    "cost": 25699512.0,
     "stage": 1,
     "requires": {
      "business": "almazara",
@@ -394,7 +396,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 386.656
   },
   {
    "id": "bodega_torrontes",
@@ -403,10 +406,10 @@
    "province": "salta",
    "region": "noa",
    "cycle": 4.8,
-   "level_cost_base": 3080,
-   "level_cost_growth": 1.131,
+   "level_cost_base": 1450290.0,
+   "level_cost_growth": 1.0533,
    "unlock": {
-    "cost": 30800,
+    "cost": 90675131.0,
     "stage": 1,
     "requires": {
      "business": "olivar",
@@ -495,7 +498,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 1119.0
   },
   {
    "id": "citricola",
@@ -504,10 +508,10 @@
    "province": "tucuman",
    "region": "noa",
    "cycle": 6.6,
-   "level_cost_base": 12900,
-   "level_cost_growth": 1.126,
+   "level_cost_base": 4504146.0,
+   "level_cost_growth": 1.0519,
    "unlock": {
-    "cost": 129000,
+    "cost": 257967719.0,
     "stage": 1,
     "requires": {
      "business": "bodega_torrontes",
@@ -596,7 +600,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 3234.0
   },
   {
    "id": "bananal",
@@ -605,10 +610,10 @@
    "province": "formosa",
    "region": "nea",
    "cycle": 8.5,
-   "level_cost_base": 54100,
-   "level_cost_growth": 1.121,
+   "level_cost_base": 15371631.0,
+   "level_cost_growth": 1.0494,
    "unlock": {
-    "cost": 541000,
+    "cost": 806547795.0,
     "stage": 1,
     "requires": {
      "business": "citricola",
@@ -696,7 +701,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 9352.0
   },
   {
    "id": "desmotadora",
@@ -705,10 +711,10 @@
    "province": "chaco",
    "region": "nea",
    "cycle": 11.1,
-   "level_cost_base": 227000,
-   "level_cost_growth": 1.12,
+   "level_cost_base": 32197509.0,
+   "level_cost_growth": 1.0575,
    "unlock": {
-    "cost": 2270000,
+    "cost": 1803688607.0,
     "stage": 1,
     "requires": {
      "business": "bananal",
@@ -795,7 +801,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 37233.0
   },
   {
    "id": "arrocera",
@@ -804,10 +811,10 @@
    "province": "corrientes",
    "region": "nea",
    "cycle": 14.0,
-   "level_cost_base": 950000,
-   "level_cost_growth": 1.12,
+   "level_cost_base": 55921078.0,
+   "level_cost_growth": 1.0688,
    "unlock": {
-    "cost": 9500000,
+    "cost": 3531687009.0,
     "stage": 1,
     "requires": {
      "business": "desmotadora",
@@ -895,7 +902,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 160056.0
   },
   {
    "id": "molino_arrocero",
@@ -904,10 +912,10 @@
    "province": "entre_rios",
    "region": "nea",
    "cycle": 17.1,
-   "level_cost_base": 2550000,
-   "level_cost_growth": 1.117,
+   "level_cost_base": 147446926.0,
+   "level_cost_growth": 1.066,
    "unlock": {
-    "cost": 25500000,
+    "cost": 8721973315.0,
     "stage": 1,
     "requires": {
      "business": "arrocera",
@@ -994,7 +1002,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 346818.0
   },
   {
    "id": "yerbatal",
@@ -1003,10 +1012,10 @@
    "province": "misiones",
    "region": "nea",
    "cycle": 20.5,
-   "level_cost_base": 6830000,
-   "level_cost_growth": 1.112,
+   "level_cost_base": 452189752.0,
+   "level_cost_growth": 1.0591,
    "unlock": {
-    "cost": 68300000,
+    "cost": 23839156330.0,
     "stage": 1,
     "requires": {
      "business": "molino_arrocero",
@@ -1096,7 +1105,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 638421.0
   },
   {
    "id": "frigorifico",
@@ -1105,10 +1115,10 @@
    "province": "san_luis",
    "region": "cuyo",
    "cycle": 24.1,
-   "level_cost_base": 18300000,
-   "level_cost_growth": 1.11,
+   "level_cost_base": 1570482704.0,
+   "level_cost_growth": 1.0536,
    "unlock": {
-    "cost": 183000000,
+    "cost": 75569520235.0,
     "stage": 1,
     "requires": {
      "business": "yerbatal",
@@ -1196,7 +1206,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 1493958.0
   },
   {
    "id": "pasas",
@@ -1205,10 +1216,10 @@
    "province": "san_juan",
    "region": "cuyo",
    "cycle": 27.9,
-   "level_cost_base": 49100000,
-   "level_cost_growth": 1.11,
+   "level_cost_base": 3340876474.0,
+   "level_cost_growth": 1.0566,
    "unlock": {
-    "cost": 491000000,
+    "cost": 164849821339.0,
     "stage": 1,
     "requires": {
      "business": "frigorifico",
@@ -1298,7 +1309,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 4106624.0
   },
   {
    "id": "bodega_malbec",
@@ -1307,10 +1319,10 @@
    "province": "mendoza",
    "region": "cuyo",
    "cycle": 32.2,
-   "level_cost_base": 132000000,
-   "level_cost_growth": 1.108,
+   "level_cost_base": 6603616754.0,
+   "level_cost_growth": 1.0585,
    "unlock": {
-    "cost": 1320000000,
+    "cost": 329983783804.0,
     "stage": 1,
     "requires": {
      "business": "pasas",
@@ -1399,7 +1411,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 9631022.0
   },
   {
    "id": "estancia_ovina",
@@ -1408,10 +1421,10 @@
    "province": "santa_cruz",
    "region": "patagonia",
    "cycle": 37.0,
-   "level_cost_base": 353000000,
-   "level_cost_growth": 1.103,
+   "level_cost_base": 19588725920.0,
+   "level_cost_growth": 1.0519,
    "unlock": {
-    "cost": 3530000000,
+    "cost": 886550815023.0,
     "stage": 1,
     "requires": {
      "business": "bodega_malbec",
@@ -1499,7 +1512,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 17661188.0
   },
   {
    "id": "lanera",
@@ -1508,10 +1522,10 @@
    "province": "chubut",
    "region": "patagonia",
    "cycle": 42.6,
-   "level_cost_base": 948000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 50253748440.0,
+   "level_cost_growth": 1.0493,
    "unlock": {
-    "cost": 9480000000,
+    "cost": 2177194117037.0,
     "stage": 1,
     "requires": {
      "business": "estancia_ovina",
@@ -1598,7 +1612,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 38158086.0
   },
   {
    "id": "chacra_peras",
@@ -1607,10 +1622,10 @@
    "province": "rio_negro",
    "region": "patagonia",
    "cycle": 49.8,
-   "level_cost_base": 2540000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 127370578248.0,
+   "level_cost_growth": 1.0501,
    "unlock": {
-    "cost": 25400000000,
+    "cost": 5525128364714.0,
     "stage": 1,
     "requires": {
      "business": "lanera",
@@ -1697,7 +1712,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 104520007.0
   },
   {
    "id": "manzanas",
@@ -1706,10 +1722,10 @@
    "province": "neuquen",
    "region": "patagonia",
    "cycle": 57.0,
-   "level_cost_base": 6820000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 322746288518.0,
+   "level_cost_growth": 1.0508,
    "unlock": {
-    "cost": 68200000000,
+    "cost": 14037823324800.0,
     "stage": 1,
     "requires": {
      "business": "chacra_peras",
@@ -1798,7 +1814,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 286767852.0
   },
   {
    "id": "electronica",
@@ -1807,10 +1824,10 @@
    "province": "tierra_del_fuego",
    "region": "patagonia",
    "cycle": 64.1,
-   "level_cost_base": 18300000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 629250449974.0,
+   "level_cost_growth": 1.0551,
    "unlock": {
-    "cost": 183000000000,
+    "cost": 28747875437733.0,
     "stage": 1,
     "requires": {
      "business": "manzanas",
@@ -1897,7 +1914,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 785921595.0
   },
   {
    "id": "estancia_ganadera",
@@ -1906,10 +1924,10 @@
    "province": "la_pampa",
    "region": "pampeana",
    "cycle": 71.7,
-   "level_cost_base": 49000000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 1437789263040.0,
+   "level_cost_growth": 1.0571,
    "unlock": {
-    "cost": 490000000000,
+    "cost": 67131365311515.0,
     "stage": 1,
     "requires": {
      "business": "electronica",
@@ -1997,7 +2015,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 2148404917.0
   },
   {
    "id": "salames",
@@ -2006,10 +2025,10 @@
    "province": "cordoba",
    "region": "centro",
    "cycle": 81.3,
-   "level_cost_base": 131000000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 3518154198416.0,
+   "level_cost_growth": 1.0583,
    "unlock": {
-    "cost": 1310000000000,
+    "cost": 165942574910428.0,
     "stage": 1,
     "requires": {
      "business": "estancia_ganadera",
@@ -2097,7 +2116,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 5861393442.0
   },
   {
    "id": "usina_lactea",
@@ -2106,10 +2126,10 @@
    "province": "santa_fe",
    "region": "centro",
    "cycle": 91.3,
-   "level_cost_base": 351000000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 6966427592268.0,
+   "level_cost_growth": 1.0622,
    "unlock": {
-    "cost": 3530000000000,
+    "cost": 344708878753967.0,
     "stage": 1,
     "requires": {
      "business": "salames",
@@ -2196,7 +2216,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 16020315487.0
   },
   {
    "id": "molino_harinero",
@@ -2205,10 +2226,10 @@
    "province": "buenos_aires",
    "region": "centro",
    "cycle": 105.7,
-   "level_cost_base": 944000000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 14856658424602.0,
+   "level_cost_growth": 1.0652,
    "unlock": {
-    "cost": 9450000000000,
+    "cost": 762144565118825.0,
     "stage": 1,
     "requires": {
      "business": "usina_lactea",
@@ -2296,7 +2317,8 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 43934125843.0
   },
   {
    "id": "panaderia",
@@ -2305,10 +2327,10 @@
    "province": "caba",
    "region": "centro",
    "cycle": 120.0,
-   "level_cost_base": 2540000000000,
-   "level_cost_growth": 1.1,
+   "level_cost_base": 35569705935172.0,
+   "level_cost_growth": 1.0667,
    "unlock": {
-    "cost": 25400000000000,
+    "cost": 1854973241215228.0,
     "stage": 1,
     "requires": {
      "business": "molino_harinero",
@@ -2399,7 +2421,9 @@
     "local_ampliado": "Ampliación del predio",
     "sistema_gestion": "Sistema de gestión",
     "sucursal": "Nueva sucursal"
-   }
+   },
+   "upgrade_cost_base": 120494680589.0
   }
- ]
+ ],
+ "_doc_costos_15_4": "15.4: costos recalibrados con tests/progression/test_cost_diag.gd (CALIBRATE=1). Con la provincia recién conquistada en su mercado y las anteriores al máximo, abrir el negocio siguiente cuesta de 45 s (NOA) a 6 min (Centro) de ganancia, llevarlo a nivel 25 de 30 s a 8 min y a nivel 100 lo mismo que antes (no cambia el ritmo de conquista); las mejoras suman de 0,7 × a 1,2 × el nivel 100 (upgrade_cost_base, separado de level_cost_base). Antes abrir costaba ~0 s y los primeros 25 niveles segundos. OJO: tools/v10/build_data.py no conoce estos valores; si se regenera, volver a calibrar."
 }

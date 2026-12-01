@@ -1,7 +1,11 @@
 class_name ProfileScreen
 extends Control
-## Sección PERFIL: identidad de la empresa, nivel empresarial, logros,
-## hitos, prestigio, tienda (en desarrollo) y accesos a ajustes/estadísticas.
+## Sección PERFIL: identidad de la empresa, nivel empresarial, prestigio y
+## accesos (logros, amigos, estadísticas, historia, bonos y ajustes).
+## 15.4: simplificada. Antes apilaba siete tarjetas largas (resumen, amigos,
+## todos los logros, prestigio, hitos, tienda, botones); ahora es la cabecera,
+## la tarjeta violeta del prestigio y una grilla de 6 accesos que abren su
+## ventana. El resumen vive en Estadísticas.
 
 var m: GameModel
 var _col: VBoxContainer
@@ -34,22 +38,8 @@ func rebuild() -> void:
 		return
 	U.clear(_col)
 	_col.add_child(_header())
-	_col.add_child(_summary())
-	_col.add_child(_friends())
-	_col.add_child(_achievements())
 	_col.add_child(_prestige())
-	_col.add_child(_milestones())
-	_col.add_child(_store())
-	var row := U.hbox(4)
-	var st := U.button("Estadísticas", "celeste", "grafico", 30)
-	st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	U.on_press(st, func() -> void: StatsModal.open())
-	row.add_child(st)
-	var se := U.button("Ajustes", "crema", "engranaje", 30)
-	se.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	U.on_press(se, func() -> void: SettingsModal.open())
-	row.add_child(se)
-	_col.add_child(row)
+	_col.add_child(_tiles())
 	_col.add_child(U.para("Coronados de Gloria v%s · %s Fuente VT323 (licencia OFL). Arte, sonidos y nombres originales y ficticios." % [ProjectSettings.get_setting("application/config/version"), Cloud.status_text() if Auth.signed_in() else "Progreso guardado en este teléfono (con una cuenta, también en la nube)."], U.SIZE_SMALL, Color("8c8aa8")))
 	_refresh()
 
@@ -122,7 +112,7 @@ func _header() -> Control:
 	name_row.add_child(edit)
 	col.add_child(name_row)
 	col.add_child(_shown_badges())
-	col.add_child(_fit(U.label("Etapa %d de 8 · %s" % [m.stage, m.data.stage_name(m.stage)], U.SIZE_SMALL, U.GREEN, true)))
+	col.add_child(_fit(U.label("Etapa %d de %d · %s" % [m.stage, m.data.stages.size(), m.data.stage_name(m.stage)], U.SIZE_SMALL, U.GREEN, true)))
 	_stage_bar = U.progress("violeta", 8)
 	col.add_child(_stage_bar)
 	_stage_label = _fit(U.label("", U.SIZE_SMALL, U.TEXT_SOFT))
@@ -139,49 +129,56 @@ func _fit(l: Label) -> Label:
 	return l
 
 
-func _summary() -> Control:
-	var card := U.panel("Card")
-	var col := U.vbox(2)
-	card.add_child(col)
-	col.add_child(U.label("Resumen", U.SIZE_BODY, U.TEXT, true))
-	col.add_child(U.stat_row("Patrimonio", Fmt.money(m.net_worth())))
-	col.add_child(U.stat_row("Ganancia neta", Fmt.per_sec(m.net_per_sec())))
-	col.add_child(U.stat_row("Negocios", "%d/%d" % [m.owned_ids().size(), m.data.businesses.size()]))
-	col.add_child(U.stat_row("Empleados", str(m.employees.size())))
-	col.add_child(U.stat_row("Ganado en la historia", Fmt.money(m.economy.lifetime_earned)))
-	return card
-
-
-## Amigos: resumen y acceso. Sin cuenta verificada explica qué falta.
-func _friends() -> Control:
-	var card := U.panel("Card")
-	var col := U.vbox(4)
-	card.add_child(col)
-	var head := U.hbox(4)
-	head.add_child(U.icon("trofeo"))
+## 15.4: los seis accesos del perfil, en grilla de 2 columnas.
+func _tiles() -> Control:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	grid.add_child(_tile("Logros", "%d/%d" % [m.achievements.size(), m.data.achievements.size()], "estrella", "amarillo", _open_achievements))
 	var pending := Friends.pending_count()
-	head.add_child(U.label("Amigos" + (" (%d nuevos)" % pending if pending > 0 else ""), U.SIZE_BODY, U.TEXT, true))
-	col.add_child(head)
-	var text := ""
-	var btn_text := "Ver amigos"
-	var style := "celeste"
+	var fsub := "Ranking y mates"
+	var fstyle := "celeste"
 	if not Auth.signed_in():
-		text = "Con una cuenta podés sumar amigos, competir en un ranking y convidarse mates (premios diarios)."
-		btn_text = "Crear cuenta o ingresar"
+		fsub = "Creá tu cuenta"
 	elif not Auth.email_verified:
-		text = "Confirmá que el email %s es tuyo para agregar amigos." % Auth.email
-		btn_text = "Verificar email"
-		style = "amarillo"
-	else:
-		var n := Friends.friends.size()
-		text = ("Tenés %d amigo%s. Tu código: %s" % [n, "" if n == 1 else "s", Friends.my_code]) if Friends.my_code != "" else "Compartí tu código y competí en el ranking."
-		if pending > 0:
-			style = "verde"
-	col.add_child(U.para(text, U.SIZE_SMALL, U.TEXT_SOFT))
-	var b := U.button(btn_text, style, "persona", 30, U.SIZE_SMALL)
-	U.on_press(b, FriendsModal.open)
-	col.add_child(b)
-	return card
+		fsub = "Verificá tu email"
+		fstyle = "amarillo"
+	elif pending > 0:
+		fsub = "%d solicitud%s" % [pending, "" if pending == 1 else "es"]
+		fstyle = "verde"
+	elif Friends.my_code != "":
+		fsub = "%d amigo%s" % [Friends.friends.size(), "" if Friends.friends.size() == 1 else "s"]
+	grid.add_child(_tile("Amigos", fsub, "persona", fstyle, FriendsModal.open))
+	grid.add_child(_tile("Estadísticas", "Tu empresa en números", "grafico", "crema", func() -> void: StatsModal.open()))
+	grid.add_child(_tile("Historia", "Tus hitos", "calendario", "crema", _open_history))
+	grid.add_child(_tile("Bonos", "Premios por anuncio", "regalo", "crema", func() -> void: AdsModal.open()))
+	grid.add_child(_tile("Ajustes", "Sonido, cuenta…", "engranaje", "crema", func() -> void: SettingsModal.open()))
+	return grid
+
+
+func _tile(title: String, sub: String, icon_name: String, style: String, fn: Callable) -> Button:
+	var b := U.button("", style, "", 58, U.SIZE_BODY)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.x = 1
+	var row := U.hbox(6)
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 8
+	row.offset_right = -6
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(U.icon32(icon_name))
+	var col := U.vbox(0)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var light := style in ["verde", "rojo", "violeta"]
+	var t := _fit(U.label(title, U.SIZE_BODY, U.TEXT_LIGHT if light else U.TEXT, true))
+	col.add_child(t)
+	col.add_child(_fit(U.label(sub, U.SIZE_SMALL, Color("eafff0") if light else U.TEXT_SOFT)))
+	row.add_child(col)
+	b.add_child(row)
+	U.on_press(b, fn)
+	return b
 
 
 ## Los amigos se actualizan solos cada tanto: sólo se rearma si se ve el perfil.
@@ -200,7 +197,7 @@ const ACH_TIERS := {"bronce": "Bronce", "plata": "Plata", "oro": "Oro", "diamant
 func _shown_badges() -> Control:
 	var ids := Badges.shown(m)
 	if ids.is_empty():
-		return _fit(U.label("Elegí tus insignias abajo, en Logros.", U.SIZE_SMALL, U.TEXT_SOFT))
+		return _fit(U.label("Elegí tus insignias en Logros.", U.SIZE_SMALL, U.TEXT_SOFT))
 	var row := U.hbox(3)
 	for id in ids:
 		var b := _badge_button(id, true, Vector2(26, 26))
@@ -283,11 +280,23 @@ static func badge_tex(a: Dictionary, got: bool) -> Texture2D:
 	return t if t else U.icon_tex(a["icon"] if got else "candado")
 
 
+## 15.4: los logros pasaron a su propia ventana (se rearma al elegir insignias).
+func _open_achievements() -> void:
+	var body := U.vbox(6)
+	body.add_child(_achievements())
+	var w := Main.instance.modal_host.open("Logros (%d/%d)" % [m.achievements.size(), m.data.achievements.size()], body, true, 330)
+	var refill := func() -> void:
+		if is_instance_valid(body):
+			U.clear(body)
+			body.add_child(_achievements())
+	m.profile_changed.connect(refill)
+	w.closed.connect(func() -> void:
+		if m.profile_changed.is_connected(refill):
+			m.profile_changed.disconnect(refill))
+
+
 func _achievements() -> Control:
-	var card := U.panel("Card")
 	var col := U.vbox(6)
-	card.add_child(col)
-	col.add_child(U.label("Logros (%d/%d)" % [m.achievements.size(), m.data.achievements.size()], U.SIZE_BODY, U.TEXT, true))
 	col.add_child(U.para("Tocá una insignia ganada para mostrarla en tu perfil (hasta %d)." % Badges.MAX_SHOWN, U.SIZE_SMALL, U.TEXT_SOFT))
 	var specials := Badges.special_owned(m)
 	if not specials.is_empty():
@@ -325,7 +334,7 @@ func _achievements() -> Control:
 				_mark_shown(b)
 			grid.add_child(b)
 		col.add_child(grid)
-	return card
+	return col
 
 
 func _achievement_info(a: Dictionary) -> void:
@@ -355,71 +364,67 @@ func _achievement_info(a: Dictionary) -> void:
 	Main.instance.modal_host.open(a["name"], body, true, 280)
 
 
+## 15.4: tarjeta violeta con la corona dorada; toda la tarjeta abre el prestigio.
 func _prestige() -> Control:
-	var card := U.panel("Card")
-	var col := U.vbox(4)
-	card.add_child(col)
-	var head := U.hbox(4)
-	head.add_child(U.icon("corona"))
-	head.add_child(U.label("Nuevo grupo empresarial", U.SIZE_BODY, U.TEXT, true))
-	col.add_child(head)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.y = 76
+	var card := U.panel("RoyalCard", 4)
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(card)
+	var row := U.hbox(8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	var crown := PrestigeModal.crown(44)
+	row.add_child(crown)
+	var col := U.vbox(1)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pts := int(m.prestige["points"])
-	col.add_child(U.stat_row("Puntos de prestigio", "%d (%d disponibles)" % [pts, PrestigeSystem.available_points(m)]))
-	col.add_child(U.stat_row("Bonificación permanente", "x%s ingresos" % str(snappedf(m.prestige_multiplier(), 0.01))))
-	if PrestigeSystem.unlocked(m):
-		var gain := PrestigeSystem.pending_points(m)
-		col.add_child(U.para("Vendés todo y fundás un grupo nuevo: ganás %d puntos ahora. Es opcional: podés seguir jugando sin hacerlo." % gain, U.SIZE_SMALL, U.TEXT_SOFT))
-		var b := U.button("Fundar nuevo grupo (+%d)" % gain, "violeta", "corona", 30)
-		b.disabled = gain <= 0
-		U.on_press(b, PrestigeModal.open)
-		col.add_child(b)
+	var title := _fit(U.label("Prestigio · %d punto%s" % [pts, "" if pts == 1 else "s"], U.SIZE_BODY, PrestigeModal.GOLD, true))
+	col.add_child(title)
+	var sub := ""
+	var gain := PrestigeSystem.pending_points(m)
+	var perks := PrestigeSystem.affordable_perks(m)
+	if not PrestigeSystem.unlocked(m):
+		sub = "Se habilita en la etapa %d" % int(m.data.prestige_cfg["min_stage"])
+	elif gain > 0:
+		sub = "Fundar un grupo nuevo: +%d puntos" % gain
+	elif perks > 0:
+		sub = "%d ventaja%s para comprar" % [perks, "" if perks == 1 else "s"]
 	else:
-		col.add_child(U.para("Se habilita en la etapa 5 (%s). Es una opción de largo plazo, no una obligación." % m.data.stage_name(5), U.SIZE_SMALL, U.TEXT_SOFT))
-	if pts > 0:
-		col.add_child(U.label("Ventajas permanentes", U.SIZE_SMALL, U.TEXT, true))
-		for p in m.data.prestige_cfg["perks"]:
-			var row := U.hbox(4)
-			row.add_child(U.icon(p["icon"]))
-			var v := U.vbox(0)
-			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			v.add_child(U.label("%s (%d/%d)" % [p["name"], m.perk_level(p["id"]), int(p["max_level"])], U.SIZE_SMALL, U.TEXT, true))
-			v.add_child(U.para(p["description"], U.SIZE_SMALL, U.TEXT_SOFT))
-			row.add_child(v)
-			var maxed := m.perk_level(p["id"]) >= int(p["max_level"])
-			var b2 := U.button("Máx." if maxed else "%d pts" % PrestigeSystem.perk_cost(m, p["id"]), "violeta", "", 24, U.SIZE_SMALL)
-			b2.disabled = maxed or PrestigeSystem.available_points(m) < PrestigeSystem.perk_cost(m, p["id"])
-			var pid: String = p["id"]
-			U.on_press(b2, func() -> void: Main.instance.result(PrestigeSystem.buy_perk(m, pid)), "")
-			row.add_child(b2)
-			col.add_child(row)
-	return card
+		sub = "Ingresos x%s para siempre" % str(snappedf(m.prestige_multiplier(), 0.01))
+	col.add_child(_fit(U.label(sub, U.SIZE_SMALL, PrestigeModal.LIGHT)))
+	if PrestigeSystem.unlocked(m):
+		col.add_child(_fit(U.label("Ingresos x%s · %d ventaja%s compradas" % [str(snappedf(m.prestige_multiplier(), 0.01)), _perks_bought(), "" if _perks_bought() == 1 else "s"], U.SIZE_SMALL, PrestigeModal.SOFT)))
+	row.add_child(col)
+	var go := U.icon("derecha")
+	go.modulate = PrestigeModal.GOLD
+	row.add_child(go)
+	U.on_press(b, PrestigeModal.open)
+	return b
 
 
-func _milestones() -> Control:
-	var card := U.panel("Card")
-	var col := U.vbox(2)
-	card.add_child(col)
-	col.add_child(U.label("Hitos de tu historia", U.SIZE_BODY, U.TEXT, true))
-	var list: Array = m.profile.get("milestones", [])
-	for i in range(list.size() - 1, maxi(-1, list.size() - 9), -1):
-		var it: Dictionary = list[i]
-		col.add_child(U.para("%s · %s" % [Time.get_date_string_from_unix_time(int(it["t"])), it["text"]], 9, U.TEXT_SOFT))
-	return card
+func _perks_bought() -> int:
+	var n := 0
+	for pid in m.prestige.get("perks", {}):
+		n += int(m.prestige["perks"][pid])
+	return n
 
 
-func _store() -> Control:
-	var card := U.panel("SlateCard")
+## 15.4: los hitos de tu historia, en su propia ventana.
+func _open_history() -> void:
 	var col := U.vbox(3)
-	card.add_child(col)
-	var head := U.hbox(4)
-	head.add_child(U.icon("regalo"))
-	head.add_child(U.label("Tienda y bonos", U.SIZE_BODY, U.TEXT_LIGHT, true))
-	col.add_child(head)
-	col.add_child(U.para(Monetization.status_text(), U.SIZE_SMALL, Color("f0dcc0")))
-	var b := U.button("Bonos por anuncio", "amarillo", "regalo", 32, U.SIZE_SMALL)
-	U.on_press(b, func() -> void: AdsModal.open())
-	col.add_child(b)
-	return card
+	var list: Array = m.profile.get("milestones", [])
+	if list.is_empty():
+		col.add_child(U.para("Todavía no hay hitos. Abrí negocios y conquistá provincias.", U.SIZE_SMALL, U.TEXT_SOFT))
+	for i in range(list.size() - 1, -1, -1):
+		var it: Dictionary = list[i]
+		col.add_child(U.para("%s · %s" % [Time.get_date_string_from_unix_time(int(it["t"])), it["text"]], U.SIZE_SMALL, U.TEXT_SOFT))
+	Main.instance.modal_host.open("Hitos de tu historia", col, true, 320)
 
 
 func _process(delta: float) -> void:

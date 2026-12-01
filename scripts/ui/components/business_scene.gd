@@ -69,6 +69,11 @@ var _walkers: Array = []
 var _fx: Array = []               ## [{sprite, durations, t}]
 var _traffic: StreetTraffic
 var _spawn_t := 0.0
+var _boss_cd := 60.0   ## 15.4: segundos hasta que un jefe pueda volver a pasar
+## Probabilidad de que un transeúnte sea el jefe de la región (si pasó el _boss_cd).
+const BOSS_CHANCE := 0.07
+const BOSS_COOLDOWN := 150.0
+var force_boss := ""  ## sólo QA (dev_shots): el próximo transeúnte es este jefe
 var _anim_t := 0.0
 var _happy_until := 0.0   ## personajes 11: empleados felices tras una venta
 var _party_until := 0.0   ## y festejando tras un hito
@@ -407,6 +412,7 @@ func _process(delta: float) -> void:
 	elif s["running"]:
 		rate = 0.45
 	_spawn_t += delta * rate
+	_boss_cd = maxf(0.0, _boss_cd - delta)
 	if _spawn_t >= 1.0 and _walkers.size() < max_w:
 		_spawn_t = 0.0
 		_spawn_walker()
@@ -418,6 +424,18 @@ func _spawn_walker() -> void:
 	var parent: Node2D = _customers if view == "interior" else _people
 	var sp := _sprite(parent)
 	sp.texture = U.tex("characters/customer_%d.png" % (randi() % 8))
+	# 15.4: de vez en cuando pasa el jefe de la región a mirar tu negocio.
+	var boss := ""
+	if force_boss != "" or (_boss_cd <= 0.0 and randf() < BOSS_CHANCE):
+		boss = force_boss if force_boss != "" else MagnateSystem.visitor_for(Game.m, bid)
+		force_boss = ""
+		var tex := U.tex("characters/boss_%s.png" % boss) if boss != "" else null
+		if tex:
+			sp.texture = tex
+			_boss_cd = BOSS_COOLDOWN
+			_boss_tag(sp, boss)
+		else:
+			boss = ""
 	sp.hframes = maxi(1, sp.texture.get_width() / CHAR_W)
 	var dir := 1.0 if randf() < 0.5 else -1.0
 	var y: float
@@ -437,8 +455,23 @@ func _spawn_walker() -> void:
 	stop_x = clampf(stop_x, 4.0, w - CHAR_W - 4.0)          # siempre dentro de la pantalla
 	sp.position = Vector2(-float(CHAR_W) if dir > 0 else w, y)
 	sp.flip_h = dir < 0
-	_walkers.append({"sprite": sp, "dir": dir, "speed": randf_range(26, 40), "state": "walk", "stop_x": stop_x, "t": 0.0,
-		"shop": randf() < 0.8, "age": 0.0, "last_x": sp.position.x, "still": 0.0, "fx": sp.position.x})
+	_walkers.append({"sprite": sp, "dir": dir, "speed": 20.0 if boss != "" else randf_range(26, 40), "state": "walk", "stop_x": stop_x, "t": 0.0,
+		"shop": boss != "" or randf() < 0.8, "age": 0.0, "last_x": sp.position.x, "still": 0.0, "fx": sp.position.x, "boss": boss})
+
+
+## Cartel con el apodo del jefe sobre su cabeza (y aviso en pantalla).
+func _boss_tag(sp: Sprite2D, boss: String) -> void:
+	var gm := Game.m
+	var mg: Dictionary = gm.data.magnate_by_id.get(boss, {})
+	var tag := U.label("«%s»" % str(mg.get("nickname", "")), U.SIZE_SMALL, Color("ffd458"), true, HORIZONTAL_ALIGNMENT_CENTER)
+	tag.add_theme_color_override("font_outline_color", Color("3d1b0b"))
+	tag.add_theme_constant_override("outline_size", 4)
+	tag.custom_minimum_size.x = 120
+	tag.position = Vector2(CHAR_W / 2.0 - 60.0, -16.0)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp.add_child(tag)
+	if is_visible_in_tree():
+		gm.notify.emit("%s pasó a mirar tu negocio: «%s»" % [str(mg.get("nickname", "")), MagnateSystem.quote(gm, mg, "visita")], "info")
 
 
 func _update_walkers(delta: float) -> void:
@@ -464,7 +497,7 @@ func _update_walkers(delta: float) -> void:
 					sp.flip_h = false if view == "interior" else sp.flip_h
 			"shop":
 				sp.frame = 4 + int(float(wk["t"]) * 2.0) % 2
-				if float(wk["t"]) > randf_range(1.0, 2.0):
+				if float(wk["t"]) > (4.0 if str(wk.get("boss", "")) != "" else randf_range(1.0, 2.0)):
 					wk["state"] = "leave"
 					wk["shop"] = false
 					sp.flip_h = float(wk["dir"]) < 0

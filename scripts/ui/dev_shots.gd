@@ -163,6 +163,12 @@ func _run() -> void:
 		if a == "--shots-set=insignias":
 			await _run_badges()
 			return
+		if a == "--shots-set=tienda":
+			await _run_store()
+			return
+		if a == "--shots-set=contenido":
+			await _run_content154()
+			return
 	var main := Main.instance
 	var m := Game.m
 	Game.reset_everything()
@@ -1058,3 +1064,292 @@ func _run_video() -> void:
 	for i in 150:
 		await _shot("v_b%03d" % i, 0.05)
 	get_tree().quit()
+
+
+## 15.2: capturas para la ficha de Google Play. Usar una ventana de 1080x1920
+## (escala entera x3 sobre 360x640, como un teléfono real). Uso: --shots-set=tienda
+func _run_store() -> void:
+	var main := Main.instance
+	var m := Game.m
+	Game.reset_everything()
+	await get_tree().process_frame
+	main.modal_host.close_all()
+	main.start.open(false)
+	await _store_shot("t01_inicio", 2.5)
+	main.start.enter_game()
+	await get_tree().create_timer(0.6).timeout
+	main.modal_host.close_all()
+	main.tutorial._skip()
+	m.set_company_name("Los Pibes del Norte")
+	# Partida avanzada: varias provincias conquistadas y negocios con empleados.
+	m.economy.earn(5_000_000_000, "dev")
+	for i in 8:
+		var b: String = m.data.businesses[i]["id"]
+		if not m.biz[b]["owned"]:
+			m._own_business(b, 1.0)
+		m.biz[b]["level"] = 30 + i * 2
+		m.biz[b]["closed"] = false
+		for p in m.data.business_by_id[b]["products"]:
+			m.biz[b]["stock"][p["id"]] = 500.0
+		if i < 6:
+			ConquestSystem.conquer(m, m.data.zone_for_business(b))
+	for id in [B0, B1, B2]:
+		EmployeeSystem.generate_candidates(m, id)
+		EmployeeSystem.hire(m, id, 0)
+		EmployeeSystem.hire(m, id, 0)
+	m.update_progress()
+	m.invalidate()
+	UnlockShow.dismiss_all()
+	main.modal_host.close_all()
+	Settings.set_value("scene_anim", true)
+	# Imperio: interior con combo y fachada de otras regiones.
+	main.select_business(B0)
+	Settings.set_value("scene_view", "interior")
+	m.engage["combo"] = 2.4
+	m.engage["combo_t"] = 30.0
+	await get_tree().create_timer(1.5).timeout
+	for k in 4:
+		await _tap(main.targets["main"])
+		await get_tree().create_timer(0.3).timeout
+	await _store_shot("t02_imperio_interior", 0.2)
+	Settings.set_value("scene_view", "fachada")
+	for i in [13, 18, 23]:
+		var b: String = m.data.businesses[i]["id"]
+		if not m.biz[b]["owned"]:
+			m._own_business(b, 1.0)
+		m.biz[b]["level"] = 50
+		m.biz[b]["closed"] = false
+		m.invalidate()
+		UnlockShow.dismiss_all()
+		main.modal_host.close_all()
+		main.select_business(b)
+		await get_tree().create_timer(3.0).timeout
+		await _tap(main.targets["main"])
+		await _store_shot("t03_fachada_%s" % b, 0.4)
+	UnlockShow.dismiss_all()
+	main.modal_host.close_all()
+	main.select_business(B0)
+	Settings.set_value("scene_view", "interior")
+	# Mapa
+	main.go_to(2)
+	await _store_shot("t04_mapa", 1.0)
+	main.go_to(0)
+	# Empleados
+	ManageBusinessModal.open(B0, 1)
+	await _store_shot("t05_empleados", 0.6)
+	main.modal_host.close_all()
+	# Minijuego de la chancleta, en plena acción.
+	await _prepare_minigames()
+	await get_tree().create_timer(1.0).timeout
+	Security.start_theft(m, B0)
+	for i in 30:
+		await get_tree().process_frame
+		if MinigameHost.is_open():
+			break
+	var view: TheftView = MinigameHost.current._view
+	var shots_taken := 0
+	var t0 := Time.get_ticks_msec()
+	while is_instance_valid(view) and shots_taken < 6 and Time.get_ticks_msec() - t0 < 30000:
+		var o := view.get_global_rect().position
+		if view.phase == "intro":
+			await _tap_at(o + view.size / 2.0)
+			await get_tree().create_timer(0.5).timeout
+		elif view.phase == "play":
+			var target := {}
+			for th in view.game.thieves:
+				if th["state"] in ["enter", "grab", "flee"]:
+					target = th
+					break
+			if target.is_empty():
+				await get_tree().create_timer(0.2).timeout
+			else:
+				await _tap_at(o + (target["pos"] as Vector2) - Vector2(0, TheftGame.BODY_OFFSET))
+				await _store_shot("t06_chancleta_%d" % shots_taken, 0.12)
+				shots_taken += 1
+				await get_tree().create_timer(0.5).timeout
+		else:
+			break
+	if is_instance_valid(view):
+		await _play_theft("x", 1.0, false)
+	await get_tree().create_timer(0.8).timeout
+	UnlockShow.dismiss_all()
+	main.modal_host.close_all()
+	# Coima
+	var zid: String = m.data.zone_for_business(B0)
+	MinigameHost.play_bribe(zid)
+	await get_tree().process_frame
+	var bview: BribeView = MinigameHost.current._view
+	await get_tree().create_timer(0.3).timeout
+	await _tap_at(bview.get_global_rect().position + bview.size / 2.0)
+	await _store_shot("t07_coima", 1.6)
+	await _play_bribe("x", -1, false)
+	await get_tree().create_timer(0.8).timeout
+	main.modal_host.close_all()
+	# Amigos y perfil con insignias (datos de ejemplo, sin red).
+	Auth.uid = "dev-uid"
+	Auth.email = "jugador@ejemplo.com"
+	Auth.email_verified = true
+	Friends.my_code = "K7M2QX"
+	Friends.status = "ok"
+	Friends.requests = [{"uid": "r1", "company": "Kiosco La Esquina", "avatar": "gorra", "at": 0.0}]
+	Friends.gifts = [{"uid": "f1", "company": "Parrilla Don Tito", "day": 0}]
+	Friends.friends = [
+		{"uid": "f1", "company": "Parrilla Don Tito", "avatar": "perro", "stage": 5, "lifetime": 5_400_000_000_000, "prestige": 1, "code": "AB3CDE"},
+		{"uid": "f2", "company": "Lavadero Burbujas", "avatar": "vecina", "stage": 3, "lifetime": 820_000_000, "prestige": 0, "code": "ZX9QWE"},
+	]
+	FriendsModal.open()
+	await _store_shot("t08_amigos", 0.6)
+	main.modal_host.close_all()
+	for a in m.data.achievements.slice(0, 14):
+		m.achievements[a["id"]] = m.now()
+	Badges.grant(m, "pionero")
+	Badges.toggle_shown(m, m.data.achievements[0]["id"])
+	Badges.toggle_shown(m, m.data.achievements[3]["id"])
+	main.go_to(4)
+	await _store_shot("t09_perfil", 0.8)
+	get_tree().quit()
+
+
+## Captura de la tienda sin avisos encima (se borran justo antes de sacarla).
+func _store_shot(name: String, wait := 0.35) -> void:
+	await get_tree().create_timer(wait).timeout
+	U.clear(Main.instance.toasts._box)
+	await _shot(name, 0.05)
+
+
+## 15.4: perfil simplificado, prestigio violeta, aviso de CABA, cadenas,
+## decisiones y Holding del Plata. Uso: --shots-set=contenido
+func _run_content154() -> void:
+	var main := Main.instance
+	var m := Game.m
+	Game.reset_everything()
+	await get_tree().process_frame
+	main.modal_host.close_all()
+	if main.start.is_open():
+		main.start.enter_game()
+	await get_tree().create_timer(0.4).timeout
+	main.modal_host.close_all()
+	main.tutorial._skip()
+	m.tutorial["done"] = true
+	m.set_company_name("Los Pibes del Norte")
+	for i in 23:
+		var bid: String = m.data.businesses[i]["id"]
+		m._own_business(bid, 1.0)
+		m.biz[bid]["level"] = 60
+		ConquestSystem.conquer(m, m.data.zone_for_business(bid))
+	m.economy.earn(50_000_000_000_000, "dev")
+	m.invalidate()
+	m.update_progress()
+	main.go_to(4)
+	await _shot("c01_perfil", 0.6)
+	PrestigeModal.open()
+	await _shot("c02_prestigio", 0.6)
+	main.modal_host.close_all()
+	m._own_business("panaderia", 1.0)
+	m.invalidate()
+	main.select_business("panaderia")
+	await _shot("c03_aviso_caba", 0.8)
+	main.go_to(1)
+	await _shot("c04_negocios", 0.6)
+	ChainsModal.open()
+	await _shot("c05_cadenas", 0.6)
+	main.modal_host.close_all()
+	ManageBusinessModal.open("bodega_malbec")
+	await _shot("c06_admin_cadenas", 0.6)
+	main.modal_host.close_all()
+	DilemmaSystem.spawn(m, "ramon_prestamo")
+	main.go_to(0)
+	await _shot("c07_franja_decision", 0.6)
+	DilemmaModal.open()
+	await _shot("c08_decision", 0.6)
+	main.modal_host.close_all()
+	m.story["pending"] = {}
+	ConquestSystem.conquer(m, "caba")
+	m.update_progress()
+	HoldingSystem.advance(m, 0.1)
+	HoldingSystem.attack(m, "salta")
+	await _shot("c09_franja_ataque", 0.6)
+	HoldingModal.open()
+	await _shot("c10_holding", 0.6)
+	for b in main.modal_host.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Pulseada"):
+			(b as Button).pressed.emit()
+			break
+	await _shot("c11_pulseada", 0.8)
+	main.modal_host.close_all()
+	m.holding["attack"] = {}
+	m.holding["health"] = 0
+	EventSystem.end(m, "story_opa")
+	HoldingModal.open()
+	await _shot("c12_asamblea_final", 0.6)
+	main.modal_host.close_all()
+	m.prestige["reset_notice"] = true
+	PrestigeModal.open()
+	await _shot("c13_prestigio_reiniciado", 0.6)
+	main.modal_host.close_all()
+	# Rivales con cara (magnates)
+	Game.reset_everything()
+	await get_tree().process_frame
+	main.modal_host.close_all()
+	main.tutorial._skip()
+	m.tutorial["done"] = true
+	for i in 2:
+		var bid2: String = m.data.businesses[i]["id"]
+		m._own_business(bid2, 1.0)
+		ConquestSystem.conquer(m, m.data.zone_for_business(bid2))
+	m._own_business(m.data.businesses[2]["id"], 1.0)
+	m.economy.earn(5_000_000, "dev")
+	m.update_progress()
+	main.modal_host.close_all()
+	ZoneModal.open("catamarca")
+	await _shot("c14_rival_con_cara", 0.6)
+	main.modal_host.close_all()
+	MagnateSystem.make_move(m, "mv_sucursal", "catamarca")
+	main.go_to(0)
+	await _shot("c15_franja_jugada", 0.6)
+	DilemmaModal.open()
+	await _shot("c16_jugada_rival", 0.6)
+	main.modal_host.close_all()
+	m.story["pending"] = {}
+	MagnateModal.open_list()
+	await _shot("c17_lista_rivales", 0.6)
+	main.modal_host.close_all()
+	MagnateModal.intro("araoz")
+	await _shot("c18_jefe_intro", 0.6)
+	main.modal_host.close_all()
+	MagnateModal.defeat("araoz")
+	await _shot("c19_jefe_vencido", 0.6)
+	main.modal_host.close_all()
+	main.go_to(1)
+	await _shot("c20_negocios_botones", 0.6)
+	for i in 14:
+		var bid3: String = m.data.businesses[i]["id"]
+		m._own_business(bid3, 1.0)
+		ConquestSystem.conquer(m, m.data.zone_for_business(bid3))
+	m._own_business(m.data.businesses[14]["id"], 1.0)
+	m.update_progress()
+	m.businesses_changed.emit()
+	main.modal_host.close_all()
+	await _shot("c21_negocios_por_region", 0.8)
+	# Visitas de los jefes (fachada)
+	Settings.set_value("scene_view", "fachada")
+	await get_tree().create_timer(2.0).timeout
+	main.modal_host.close_all()
+	var es: EmpireScreen = main.screens[0]
+	for pair in [[m.data.businesses[0]["id"], "araoz"], [m.data.businesses[0]["id"], "irigoyen"], [m.data.businesses[0]["id"], "varela"]]:
+		main.select_business(pair[0])
+		await get_tree().create_timer(0.3).timeout
+		es._scene._clear_walkers()
+		es._scene.force_boss = pair[1]
+		main.modal_host.close_all()
+		es._scene._spawn_walker()
+		await _shot("c22_visita_%s" % pair[1], 3.2)
+	main.modal_host.close_all()
+	NewsModal.open()
+	await _shot("c23_novedades", 0.6)
+	main.modal_host.close_all()
+	ChainsModal.open()
+	await get_tree().create_timer(0.3).timeout
+	await _shot("c24_guia_cadenas", 0.6)
+	main.modal_host.close_all()
+	print("contenido 15.4 listo")

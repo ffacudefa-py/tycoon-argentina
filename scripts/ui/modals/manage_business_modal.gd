@@ -158,6 +158,24 @@ func _build_business() -> void:
 		_window.close()
 		ZoneModal.open(zid))
 	_content.add_child(mb)
+	# 15.4: cadenas productivas de este negocio.
+	var chains := ChainSystem.chains_of(m, bid)
+	if not chains.is_empty():
+		_content.add_child(U.separator())
+		_content.add_child(_section("Cadenas productivas"))
+		for c in chains:
+			var lvl := ChainSystem.level(m, c["id"])
+			var ready: bool = ChainSystem.status(m, c["id"])["ok"]
+			var txt := "%s · %d/%d contratos" % [c["name"], lvl, ChainSystem.max_level(m)]
+			if lvl > 0:
+				txt += " (+%d %%)" % int(round(ChainSystem.bonus_at(m, lvl) * 100))
+			_content.add_child(U.stat_row(txt, "¡lista!" if ready else "", UiColors.GAIN))
+		var cb := U.button("VER CADENAS", "verde" if not ChainSystem.signable(m).is_empty() else "crema", "camion", 36, U.SIZE_SMALL)
+		var b_id: String = bid
+		U.on_press(cb, func() -> void:
+			_window.close()
+			ChainsModal.open(b_id))
+		_content.add_child(cb)
 
 
 ## Seguridad de la provincia (los dos modos desde la 11.2): estado, multa y

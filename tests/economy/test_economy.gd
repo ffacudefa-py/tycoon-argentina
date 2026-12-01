@@ -175,7 +175,7 @@ func test_no_stock_no_sale() -> void:
 
 func test_buy_business_requirements() -> void:
 	var m := make_model()
-	m.economy.reset_run(1_000_000)
+	m.economy.reset_run(100_000_000)   # 15.4: abrir el segundo cuesta ~$700 mil
 	var r := m.buy_business(B1)
 	check(not r["ok"], "el segundo negocio requiere conquistar la primera provincia")
 	conquer(m, B0)

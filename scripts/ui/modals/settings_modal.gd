@@ -74,7 +74,7 @@ static func open() -> void:
 		row.add_child(bb)
 		body.add_child(row)
 	body.add_child(U.stat_row("Idioma", "Español (Argentina)"))
-	body.add_child(U.para("Notificaciones: todavía no hay avisos fuera del juego. Al volver ves el resumen de lo que ganaste.", U.SIZE_SMALL, U.TEXT_SOFT))
+	body.add_child(U.para("Notificaciones: si las activás, te avisamos cuando un negocio se queda sin mercadería, cuando se llena la caja de ganancias sin conexión y cuando hay un evento en tus negocios. Al volver ves el resumen de lo que ganaste.", U.SIZE_SMALL, U.TEXT_SOFT))
 	# --- Cuenta
 	body.add_child(_section("Cuenta", "persona"))
 	if Auth.signed_in():

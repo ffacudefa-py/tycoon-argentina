@@ -11,16 +11,16 @@
  "negocios": {
   "title": "Tus negocios",
   "pages": [
-   "Acá están todos tus negocios, uno por provincia. Cada tarjeta muestra qué vende y cómo le va; desde ahí vas al negocio o lo administrás.",
-   "Si un negocio dice ¡SIN STOCK!, entrá y reponé mercadería: sin insumos no vende.",
-   "Más abajo están los próximos negocios: se habilitan cuando cumplís lo que piden. Los demás se van revelando a medida que crece tu imperio."
+   "Tus negocios están agrupados por región, cada una con su color. Tocá el banner de una región para abrirla o cerrarla; por defecto se abre la que estás peleando.",
+   "Si un negocio dice ¡SIN STOCK!, entrá y reponé mercadería: sin insumos no vende. Al final de cada región están los próximos negocios y lo que piden.",
+   "Arriba tenés las Cadenas productivas y los Rivales: los dueños de cada región que te van a complicar la conquista."
   ]
  },
  "mapa": {
   "title": "El mapa",
   "pages": [
    "Tu meta es conquistar la Argentina, región por región. Tocá una región para ver sus provincias y tocá una provincia para ver su detalle.",
-   "En cada provincia competís contra un rival local por el mercado. Invirtiendo en tu negocio de ahí (niveles, empleados y mejoras) le vas ganando terreno hasta conquistarla.",
+   "En cada provincia competís contra una empresa rival por el mercado. Cada región tiene un dueño, un magnate con apodo, que te espera en la última provincia. Invirtiendo en tu negocio le vas ganando terreno hasta conquistarla.",
    "Al conquistar una provincia, tus negocios de esa región ganan un extra. Cuando conquistás la región entera se abre la siguiente."
   ]
  },
@@ -36,8 +36,8 @@
   "title": "Tu perfil",
   "pages": [
    "Este es tu perfil: el nombre de tu empresa, tu avatar y tu banner. Tocalos para cambiarlos.",
-   "Con una cuenta tu progreso también se guarda en la nube (se sube cuando salís del juego) y podés sumar amigos con tu código.",
-   "Más abajo están tus estadísticas, logros e hitos. Desde la etapa 5 podés fundar un nuevo grupo empresarial: empezás de nuevo, pero con ventajas permanentes."
+   "La tarjeta violeta es el prestigio: desde la etapa 4 podés fundar un nuevo grupo y empezar de nuevo con puntos que suben tus ingresos para siempre.",
+   "Abajo están los accesos: logros e insignias, amigos (con una cuenta tu progreso va a la nube), estadísticas, los hitos de tu historia, bonos y ajustes."
   ]
  },
  "administrar": {
@@ -81,6 +81,46 @@
   "title": "Bonos por anuncio",
   "pages": [
    "Si querés, mirá un anuncio corto y llevate un bono. Hay un límite por día y tu progreso nunca depende de esto."
+  ]
+ },
+ "cadenas": {
+  "title": "Cadenas productivas",
+  "pages": [
+   "Una cadena junta negocios de distintas provincias que se abastecen entre sí: el algodón de Santiago se desmota en Chaco, la harina de Buenos Aires va a las medialunas de CABA.",
+   "Cuando todos los negocios de la cadena llegan al nivel pedido, firmás un contrato: Acuerdo (nivel 25, +15 %), Contrato (nivel 50, +20 %) y Alianza (nivel 100, +30 %). Suman a las ventas de todos sus negocios.",
+   "Un negocio puede estar en varias cadenas y suma todos sus contratos. Las cadenas se pierden al fundar un nuevo grupo: elegí bien cuál firmar primero."
+  ]
+ },
+ "rivales": {
+  "title": "Los dueños de cada región",
+  "pages": [
+   "Cada región tiene un magnate dueño de las empresas rivales: Clotilde «La Dama del Azúcar» Aráoz en el NOA, Atilio «El Colorado» Kunz en el NEA, Valentina «La Condesa» Bressan en Cuyo, Graciela «La Tormenta» Lofredo en la Patagonia, Facundo «El Toro» Irigoyen en la Pampa e Ignacio «El Lobo» Varela en el Centro.",
+   "Mientras peleás sus provincias te hacen jugadas: bajan precios, te roban empleados, abren sucursales. Contestales bien y ganás terreno.",
+   "La última provincia de cada región es la del jefe: su empresa arranca más fuerte. Al conquistarla, el magnate cae y le vende todo al Holding del Plata de El Lobo. A veces pasan por la vereda de tu negocio."
+  ]
+ },
+ "decisiones": {
+  "title": "Decisiones",
+  "pages": [
+   "Cada tanto alguien quiere hablar con vos: un productor, un inspector, la intendenta, el sindicato... Elegí qué hacer.",
+   "Algunas opciones cuestan plata, otras te dan un premio o un efecto por un rato. Hay que pensar: lo que elegís hoy puede volver más adelante.",
+   "Si no contestás en 5 minutos, se elige sola la opción más tranquila. Ninguna decisión te deja trabado para siempre."
+  ]
+ },
+ "prestigio": {
+  "title": "Prestigio",
+  "pages": [
+   "Fundar un nuevo grupo es empezar de nuevo desde el NOA, pero con puntos de prestigio: cada uno suma +2 % a tus ingresos para siempre.",
+   "Los puntos salen de lo que conquistaste: cada provincia (más en las regiones difíciles), cada región completa y toda la Argentina. Una conquista completa da 60.",
+   "Gastá los puntos en ventajas permanentes. Perdés la plata, los negocios y las cadenas; conservás logros, insignias, avatares y la historia con los personajes."
+  ]
+ },
+ "holding": {
+  "title": "El Holding del Plata",
+  "pages": [
+   "Cuando conquistás toda la Argentina aparece El Lobo Varela con el Holding del Plata e intenta comprarte provincias.",
+   "Cada compra hostil se defiende pagando una contraoferta o ganándole la pulseada (tocá rápido). Si no la defendés, la provincia queda tomada y rinde menos hasta que la recuperes.",
+   "Cada defensa le baja resistencia. Con la resistencia en cero llamás a la asamblea final: cofres, puntos de prestigio y la insignia Coronado de Gloria."
   ]
  }
 }

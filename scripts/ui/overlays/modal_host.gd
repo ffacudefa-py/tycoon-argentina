@@ -118,6 +118,15 @@ class ModalWindow extends Control:
 	func set_title(t: String) -> void:
 		_title.text = t
 
+	## 15.4: ventana "real" del prestigio: panel violeta con marco dorado y
+	## título dorado (todo lo del prestigio va en violeta y corona dorada).
+	func royal() -> ModalWindow:
+		_panel.theme_type_variation = "RoyalCard"
+		_title.add_theme_color_override("font_color", U.GOLD)
+		_title.add_theme_color_override("font_outline_color", Color("1e0c34"))
+		_title.add_theme_constant_override("outline_size", 4)
+		return self
+
 	func _fit() -> void:
 		if not is_inside_tree():
 			return

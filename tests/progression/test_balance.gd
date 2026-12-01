@@ -22,12 +22,13 @@ func test_early_game_pacing() -> void:
 		print("      %-13s nv %3d  %s  auto %d  stock %d%%" % [id, m.biz[id]["level"], Fmt.per_sec(d["profit_sec"]), d["automation"], int(m.stock_ratio(id) * 100)])
 	check(tl.has("first_upgrade") or m.total_upgrades() > 0, "compró mejoras")
 	check(tl.get("first_hire", INF) < 240.0, "primer empleado antes de 4 min (fue %s)" % Fmt.duration(tl.get("first_hire", -1)))
-	# 10.0: conquistas. La primera provincia en 8-20 min; tres antes de 1 h.
+	# 10.0: conquistas. La primera provincia en 8-20 min; tres antes de 1 h 10 min
+	# (15.4: abrir y los primeros niveles ya no son gratis, el NOA es ~15 % más lento).
 	var z: Array = data().zones
 	var c0: float = tl.get("conquer_" + z[0]["id"], INF)
 	check(c0 < 1200.0, "primera conquista antes de 20 min (fue %s)" % Fmt.duration(c0))
 	check(c0 > 480.0, "la primera conquista no llega antes de 8 min (fue %s)" % Fmt.duration(c0))
-	check(tl.get("conquer_" + z[2]["id"], INF) < 3600.0, "tres provincias antes de 1 h")
+	check(tl.get("conquer_" + z[2]["id"], INF) < 4200.0, "tres provincias antes de 1 h 10 min (fue %s)" % Fmt.duration(tl.get("conquer_" + z[2]["id"], INF)))
 	check(tl.get("conquer_" + z[1]["id"], INF) - c0 > 600.0, "la segunda conquista tarda más de 10 min")
 	check(not tl.has("stage_2") or tl["stage_2"] > 5400.0, "el NOA completo no llega antes de 1 h 30 min")
 	check(m.economy.money >= 0, "nunca negativo")
