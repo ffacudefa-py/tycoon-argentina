@@ -144,7 +144,7 @@ Las cuentas personales nuevas de Play Console deben hacer una **prueba cerrada c
 | Spam de solicitudes | ✅ 15.2: máximo 20 por día por cuenta, controlado por las reglas (⏳ publicar con la 15.2) |
 | Subir algo que no sea una foto | ✅ 15.2: el juego sólo abre PNG/JPG/JPEG (por la firma) y las reglas sólo aceptan JPEG o PNG en base64 (⏳ publicar con la 15.2) |
 | Aviso de versión nueva de GitHub en el build de Play | ✅ 15.2: etiqueta `play` en el preset "Android Play Store" |
-| API key sin restringir, sin App Check | ✅ clave restringida (Firestore, Identity Toolkit, Secure Token, App Check). 16.0: App Check por REST + plugin Play Integrity, en modo métricas; plan para obligarlo en [APP_CHECK.md](APP_CHECK.md) |
+| API key sin restringir, sin App Check | ✅ clave restringida (Firestore, Identity Toolkit, Secure Token, App Check). 15.5: App Check por REST + plugin Play Integrity, en modo métricas; plan para obligarlo en [APP_CHECK.md](APP_CHECK.md) |
 | OK sin cambios | `allowBackup=false`, receiver no exportado, sin secretos en el repo, tokens no se loguean, partidas validadas por reglas, borrado de cuenta completo (ahora también bloqueados y denuncias) |
 
 ### Restringir la API key (a mano, cuenta dueña del proyecto)
