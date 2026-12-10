@@ -235,7 +235,7 @@ static func debug_theft(m: GameModel) -> void:
 static func debug_bribe(m: GameModel) -> void:
 	var bid: String = Main.instance.selected_business if Main.instance else m.first_business()
 	var zid: String = m.biz[bid]["zone"]
-	if m.economy.money < Security.bribe_cost(m):
+	if not m.economy.can_afford(Security.bribe_cost(m)):
 		m.economy.earn(Security.bribe_cost(m) * 2, "dev")
 	if Security.bribes_left_today(m) <= 0:
 		m.hard["bribe_count"] = 0

@@ -15,8 +15,8 @@ static func summary_of(m: GameModel, saved_at: float) -> Dictionary:
 	return {
 		"saved_at": saved_at,
 		"stage": m.stage,
-		"lifetime": m.economy.lifetime_earned,
-		"money": m.economy.money,
+		"lifetime": Economy.clamp_int(m.economy.lifetime_earned),
+		"money": Economy.clamp_int(m.economy.money),
 		"company": str(m.profile["company"]),
 		"prestige": int(m.prestige.get("count", 0)),
 		"play_time": float(m.stats.get("play_time", 0.0)),

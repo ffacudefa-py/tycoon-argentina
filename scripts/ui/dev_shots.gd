@@ -169,6 +169,9 @@ func _run() -> void:
 		if a == "--shots-set=contenido":
 			await _run_content154()
 			return
+		if a == "--shots-set=anchos":
+			await _run_widths()
+			return
 	var main := Main.instance
 	var m := Game.m
 	Game.reset_everything()
@@ -297,7 +300,7 @@ func _run() -> void:
 	main.modal_host.close_all()
 	main.go_to(0)
 	await _shot("13_fx_venta", 0.2)
-	m.economy.earn(m.economy.money, "misiones")      # premio grande: rodillos girando
+	m.economy.earn(Economy.clamp_int(m.economy.money), "misiones")      # premio grande: rodillos girando
 	await _shot("13b_jackpot_girando", 0.2)
 	await _shot("13c_jackpot_final", 1.4)
 	AdsModal.open(B0)
@@ -480,7 +483,7 @@ func _social_shots() -> void:
 	var main := Main.instance
 	var m := Game.m
 	main.go_to(0)
-	var cash := m.economy.money
+	var cash := Economy.clamp_int(m.economy.money)
 	m.economy.spend(cash, "dev")
 	m.salary_debt = 48_500
 	main.top_bar._show_balance(false)      # sin esperar el refresco de 0,3 s (humo headless)
@@ -492,7 +495,7 @@ func _social_shots() -> void:
 		EmployeeSystem.ensure_candidates(m, B0)
 		m.economy.earn(1_000_000, "dev", false)
 		EmployeeSystem.hire(m, B0, 0)
-		m.economy.spend(m.economy.money, "dev")
+		m.economy.spend(Economy.clamp_int(m.economy.money), "dev")
 	m.hard["debt_time"] = 95.0
 	await get_tree().create_timer(0.6).timeout
 	await _shot("19b_cuenta_juicio", 0.2)
@@ -541,6 +544,83 @@ func _social_shots() -> void:
 	Auth.uid = saved[0]
 	Auth.email = saved[1]
 	Auth.email_verified = saved[2]
+
+
+## 15.5 — set "anchos": abre cada negocio en IMPERIO (nivel 1 y máximo, con
+## stock y sin stock) y avisa si algún control pide más ancho que la pantalla
+## (eso estira la columna y deja botones como el de anuncios afuera).
+## Imprime "ANCHO <negocio> <estado> <min>/<pantalla> <control>" por cada falla
+## y "ANCHOS OK" o "ANCHOS FALLAN n" al final.
+func _run_widths() -> void:
+	var main := Main.instance
+	var m := Game.m
+	Game.reset_everything()
+	await get_tree().process_frame
+	main.modal_host.close_all()
+	main.start.enter_game()
+	await get_tree().create_timer(0.4).timeout
+	main.modal_host.close_all()
+	main.tutorial._skip()
+	for b in m.data.businesses:
+		if not m.biz[b["id"]]["owned"]:
+			m._own_business(b["id"], 1.0)
+		m.biz[b["id"]]["closed"] = false
+	m.businesses_changed.emit()
+	var screen: EmpireScreen = main.find_children("*", "EmpireScreen", true, false)[0]
+	var vw := get_viewport().get_visible_rect().size.x
+	var fails := 0
+	for b in m.data.businesses:
+		var id: String = b["id"]
+		for st in [["nv1", 1, true], ["nv50x10", 50, true], ["nvmax", int(b["max_level"]), true], ["sinstock", 1, false]]:
+			m.biz[id]["level"] = int(st[1])
+			screen._buy_mode = 1 if st[0] == "nv50x10" else 0
+			if not st[2]:
+				for k in m.biz[id].get("stock", {}).keys():
+					m.biz[id]["stock"][k] = 0.0
+			m.invalidate()
+			main.select_business(id)
+			screen._update()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var col: Control = screen.get_child(0).get_child(0)
+			var need := col.get_combined_minimum_size().x
+			if need > vw + 0.5:
+				fails += 1
+				print("ANCHO %s %s %d/%d %s" % [id, st[0], int(need), int(vw), _widest(col, vw)])
+			main.modal_host.close_all()
+			await _shot("ancho_%s_%s" % [id, st[0]], 0.1)
+	print("ANCHOS OK" if fails == 0 else "ANCHOS FALLAN %d" % fails)
+	# Barra de venta: ciclo normal (llenado continuo) y ciclo < 1 s (llena, late).
+	var bid0: String = m.data.businesses[0]["id"]
+	m.biz[bid0]["level"] = 1
+	for k in m.biz[bid0]["stock"].keys():
+		m.biz[bid0]["stock"][k] = 1000.0
+	m.invalidate()
+	main.select_business(bid0)
+	for cyc in [3.0, 0.6]:
+		m.data.business_by_id[bid0]["cycle"] = cyc * float(m.data.business_by_id[bid0]["cycle"]) / float(m.derive(bid0)["cycle"])
+		m.invalidate()
+		print("BARRA ciclo=%.2f" % float(m.derive(bid0)["cycle"]))
+		for i in 4:
+			if not m.biz[bid0]["running"]:
+				print("BARRA tap ", m.tap_sell(bid0))
+			await _shot("barra_%s_%d" % [str(cyc), i], 0.17)
+			print("BARRA valor=%.3f glow=%s a=%.2f" % [screen._cycle_bar.value, screen._cycle_glow.visible, screen._cycle_glow.color.a])
+	get_tree().quit()
+
+
+func _widest(n: Control, vw: float) -> String:
+	var out := ""
+	for c in n.get_children():
+		if c is Control and (c as Control).visible:
+			var w := (c as Control).get_combined_minimum_size().x
+			if w > vw * 0.6:
+				var txt := ""
+				if c is Button or c is Label:
+					txt = " «%s»" % str(c.text).replace("\n", " | ")
+				out += " [%s%s=%d%s]" % [c.get_class(), "" if c.name.begins_with("@") else " " + c.name, int(w), txt]
+				out += _widest(c, vw)
+	return out
 
 
 ## Set "escenas": los 12 negocios en sus 5 niveles visuales, de frente con el

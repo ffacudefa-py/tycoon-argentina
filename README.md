@@ -37,6 +37,18 @@ Todo el arte, los sonidos, los nombres y las empresas son originales y ficticios
 Lo más nuevo arriba. Cada versión dice sólo lo que **agregó**: lo anterior sigue
 incluido. "Sin APK" = la versión existe en el código pero no se publicó.
 
+### 15.5 — dic 2026 · Prueba cerrada de Google Play
+- **Tope de plata $999 mil T** (antes $1 T): el saldo y los acumulados pasan a doble
+  precisión; los precios siguen en pesos enteros (docs/ECONOMIA.md).
+- **Relojes:** turbos, eventos, esperas de candidatos y marketing, juicio, combo y
+  decisiones siguen la hora real con el juego cerrado (más allá del tope offline de
+  8 h); eventos, tarjeta del rival, recompensa diaria ("Volvé en …") y decisiones se
+  actualizan en vivo con el menú abierto.
+- **Firebase App Check** con Play Integrity (plugin propio, canje por REST) y
+  reCAPTCHA Enterprise en la web; el servidor exige el tope de solicitudes de amistad a
+  todas las versiones (docs/APP_CHECK.md).
+- Botones de Imperio que no se ensanchan con precios largos y barra de venta fluida.
+
 ### 15.4 — dic 2026 · Prueba cerrada de Google Play
 - **Prestigio nuevo:** los puntos salen de lo conquistado (1–3 por provincia según la
   región, +2 por región, +6 por toda la Argentina = 60 por partida completa) y no de la

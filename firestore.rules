@@ -92,11 +92,11 @@ service cloud.firestore {
       let after = getAfter(/databases/$(database)/documents/limits/$(uid)).data;
       return after.day == today() && after.count == nextCount(uid);
     }
-    // ⚠️ INTERRUPTOR: true mientras haya jugadores con la 15.1 (manda las
-    // solicitudes sin el contador). Pasarlo a false el día que sale la 15.2
-    // (docs/PLAY_STORE.md). Con true, el tope lo respeta sólo el juego 15.2.
+    // Interruptor de compatibilidad con la 15.1 (mandaba las solicitudes sin el
+    // contador). En false desde el 10/12/2026: ya no quedan partidas 15.1 en la
+    // nube y el servidor exige el tope de solicitudes a todos.
     function compat151() {
-      return true;
+      return false;
     }
 
     // 15.2: administración de la prueba cerrada (planilla web/pioneros-admin.html).

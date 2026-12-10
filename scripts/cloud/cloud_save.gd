@@ -358,28 +358,34 @@ func _request(method: int, body: String, cb: Callable, url := "") -> void:
 			_inflight = false
 			cb.call(false, 401, {})
 			return
-		var http := HTTPRequest.new()
-		http.timeout = TIMEOUT
-		# En su propio hilo: en segundo plano Android deja de correr el juego y
-		# la subida de salida no terminaría.
-		http.use_threads = true
-		add_child(http)
-		http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, raw: PackedByteArray) -> void:
-			http.queue_free()
-			_inflight = false
-			var d = JSON.parse_string(raw.get_string_from_utf8()) if raw.size() > 0 else {}
-			# Un 2xx que no es JSON (portal cautivo, proxy) es un fallo de red,
-			# no "no hay partida en la nube".
-			if result != HTTPRequest.RESULT_SUCCESS or (code >= 200 and code < 300 and not d is Dictionary):
-				cb.call(false, 0, {})
-			else:
-				cb.call(code >= 200 and code < 300, code, d if d is Dictionary else {}))
-		var headers := PackedStringArray(["Authorization: Bearer " + token, "Content-Type: application/json"])
-		var err := http.request(url if url != "" else CloudSync.docs_root(project_id) + "/saves/" + Auth.uid, headers, method, body)
-		if err != OK:
-			http.queue_free()
-			_inflight = false
-			cb.call(false, 0, {}))
+		AppCheck.get_token(func(ac: String) -> void: _send(method, body, cb, url, token, ac)))
+
+
+func _send(method: int, body: String, cb: Callable, url: String, token: String, ac: String) -> void:
+	var http := HTTPRequest.new()
+	http.timeout = TIMEOUT
+	# En su propio hilo: en segundo plano Android deja de correr el juego y
+	# la subida de salida no terminaría.
+	http.use_threads = true
+	add_child(http)
+	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, raw: PackedByteArray) -> void:
+		http.queue_free()
+		_inflight = false
+		var d = JSON.parse_string(raw.get_string_from_utf8()) if raw.size() > 0 else {}
+		# Un 2xx que no es JSON (portal cautivo, proxy) es un fallo de red,
+		# no "no hay partida en la nube".
+		if result != HTTPRequest.RESULT_SUCCESS or (code >= 200 and code < 300 and not d is Dictionary):
+			cb.call(false, 0, {})
+		else:
+			cb.call(code >= 200 and code < 300, code, d if d is Dictionary else {}))
+	var headers := PackedStringArray(["Authorization: Bearer " + token, "Content-Type: application/json"])
+	if ac != "":
+		headers.append(AppCheck.header(ac))
+	var err := http.request(url if url != "" else CloudSync.docs_root(project_id) + "/saves/" + Auth.uid, headers, method, body)
+	if err != OK:
+		http.queue_free()
+		_inflight = false
+		cb.call(false, 0, {})
 
 
 func _save_state() -> void:

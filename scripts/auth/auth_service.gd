@@ -320,12 +320,21 @@ func _request(url: String, body: String, headers: Array, cb: Callable, backgroun
 	if busy and not background:
 		cb.call(false, {}, "BUSY")
 		return
-	var http := HTTPRequest.new()
-	http.timeout = TIMEOUT
-	add_child(http)
 	if not background:
 		busy = true
 		busy_changed.emit(true)
+	# 15.5: App Check (ver scripts/auth/app_check.gd); sin token sale igual.
+	AppCheck.get_token(func(ac: String) -> void:
+		var h := headers.duplicate()
+		if ac != "":
+			h.append(AppCheck.header(ac))
+		_send(url, body, h, cb, background))
+
+
+func _send(url: String, body: String, headers: Array, cb: Callable, background: bool) -> void:
+	var http := HTTPRequest.new()
+	http.timeout = TIMEOUT
+	add_child(http)
 	http.request_completed.connect(func(result: int, status: int, _h: PackedStringArray, raw: PackedByteArray) -> void:
 		http.queue_free()
 		if not background:

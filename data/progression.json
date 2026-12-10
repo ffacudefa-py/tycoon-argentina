@@ -15,7 +15,7 @@
   "start_stock_fraction": 0.5,
   "restock_threshold": 0.35,
   "min_cycle": 0.1,
-  "max_money": 1000000000000000000,
+  "max_money": 999000000000000000000000,
   "base_slots": 1,
   "max_slots": 6,
   "salary_debt_efficiency": 0.5,

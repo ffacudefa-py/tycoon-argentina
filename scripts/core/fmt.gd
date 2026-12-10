@@ -4,6 +4,7 @@ extends RefCounted
 ## Sólo presentación: la lógica nunca lee estos textos.
 
 const SUFFIXES := [
+	[1e21, "mil T"],
 	[1e18, "T"],
 	[1e15, "mil B"],
 	[1e12, "B"],

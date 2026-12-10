@@ -23,6 +23,7 @@ var _chip_sale: Label
 var _chip_cycle: Label
 var _chip_stock: Button
 var _cycle_bar: ProgressBar
+var _cycle_glow: ColorRect      ## 15.5: brillo verde claro que late con ciclos < 1 s
 var _main_btn: Button
 var _goal_label: Label        ## próxima meta del negocio (Engagement.next_goal)
 var _goal_bar: ProgressBar
@@ -182,10 +183,19 @@ func _ready() -> void:
 	body.add_child(goal_row)
 
 	_cycle_bar = U.progress("verde", 8)
+	# 15.5: con ventas de menos de 1 s la barra queda llena y late en verde claro
+	# (a esa velocidad un llenado parpadea más de lo que informa).
+	_cycle_glow = ColorRect.new()
+	_cycle_glow.color = Color("c4ff9e")
+	_cycle_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cycle_glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cycle_glow.visible = false
+	_cycle_bar.add_child(_cycle_glow)
 	body.add_child(_cycle_bar)
 
 	_main_btn = U.button("", "verde", "moneda", 48, U.SIZE_TITLE)
 	_main_btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	U.fit_button(_main_btn)
 	_main_btn.button_down.connect(_on_main_down)
 	_main_btn.button_up.connect(func() -> void: _holding = false)
 	body.add_child(_main_btn)
@@ -197,6 +207,7 @@ func _ready() -> void:
 	_level_btn.icon = U.icon32_tex("flecha_arriba")
 	_level_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_level_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	U.fit_button(_level_btn)
 	U.on_press(_level_btn, _on_level, "")
 	lvl_row.add_child(_level_btn)
 	_mode_btn = U.button("x1", "crema", "", 44, U.SIZE_BODY)
@@ -330,7 +341,7 @@ func _process(delta: float) -> void:
 		return
 	var s: Dictionary = m.biz[bid]
 	var d := m.derive(bid)
-	_cycle_bar.value = float(s["progress"]) / float(d["cycle"]) if s["running"] else 0.0
+	_update_cycle_bar(s, d)
 	if _holding and not s["running"] and not d["auto_sell"]:
 		if m.has_stock(bid):
 			m.tap_sell(bid)
@@ -344,6 +355,27 @@ func _process(delta: float) -> void:
 		if _event_timer >= 4:
 			_event_timer = 0
 			_update_events()
+
+
+## Barra de la venta en curso. La simulación avanza a pasos de 0,1 s: se le suma
+## el tiempo todavía no simulado para que el llenado sea continuo. Con ciclos de
+## menos de 1 s queda llena y late en verde claro mientras haya mercadería.
+func _update_cycle_bar(s: Dictionary, d: Dictionary) -> void:
+	var cycle := maxf(float(d["cycle"]), 0.001)
+	# A mano también: entre toque y toque no vuelve a vaciarse (parpadearía).
+	var selling: bool = s["running"] or (m.has_stock(bid) and not s.get("closed", false))
+	var fast := cycle < 1.0 and selling
+	_cycle_glow.visible = fast
+	if fast:
+		_cycle_bar.value = 1.0
+		var k := 0.5
+		if not Settings.get_value("reduce_motion"):
+			k = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU * 1.6)
+		_cycle_glow.color.a = lerpf(0.2, 0.85, k)
+	elif s["running"]:
+		_cycle_bar.value = clampf((float(s["progress"]) + Game.pending_time()) / cycle, 0.0, 1.0)
+	else:
+		_cycle_bar.value = 0.0
 
 
 func _update() -> void:
@@ -398,6 +430,8 @@ func _update() -> void:
 		# amarillo = aviso (stock bajo), rojo = sin stock
 		_chip_stock.theme_type_variation = "Btn_rojo" if ratio <= 0.001 else ("Btn_amarillo" if ratio < 0.3 else "Btn_crema")
 
+	U.fit_button_font(_chip_stock, [U.SIZE_BODY, U.SIZE_SMALL])
+
 	# Botón principal contextual
 	var has := m.has_stock(bid)
 	if s.get("closed", false):
@@ -423,6 +457,7 @@ func _update() -> void:
 		var gain := m.preview_profit_gain(bid, func(st: Dictionary) -> void: st["level"] = int(st["level"]) + n)
 		_level_btn.text = "SUBIR NIVEL +%d · %s\n+%s" % [n, Fmt.cost(cost), Fmt.per_sec(gain)]
 		_level_btn.disabled = not m.economy.can_afford(cost) or s.get("closed", false)
+	U.fit_button_font(_level_btn, [U.SIZE_BODY, U.SIZE_SMALL])
 	var multi := m.owned_ids().size() > 1
 	_prev_btn.visible = multi
 	_next_btn.visible = multi
@@ -433,6 +468,7 @@ func _set_main(action: String, text: String, style: String, icon_name: String, d
 	_main_btn.text = text
 	_main_btn.theme_type_variation = "Btn_" + style
 	_main_btn.icon = U.icon32_tex(icon_name)
+	U.fit_button_font(_main_btn, [U.SIZE_TITLE, U.SIZE_BODY, U.SIZE_SMALL])
 	# "Vende solo" se muestra como estado (verde), no como botón apagado gris.
 	_main_btn.disabled = disabled and style != "verde"
 	_main_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE if disabled else Control.MOUSE_FILTER_STOP

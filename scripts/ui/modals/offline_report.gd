@@ -11,14 +11,14 @@ static func open(r: Dictionary) -> void:
 		body.add_child(U.label("Estuviste afuera %s" % Fmt.duration(r["elapsed"]), U.SIZE_BODY, U.TEXT, true))
 		if r["capped"]:
 			body.add_child(U.para("Se contaron %s (el máximo offline)." % Fmt.duration(r["credited"]), U.SIZE_SMALL, U.TEXT_SOFT))
-		var earned: int = r["earned"]
+		var earned := float(r["earned"])
 		var box := U.panel("GoldCard")
 		var bv := U.vbox(0)
 		bv.add_child(U.label("Tus negocios vendieron", U.SIZE_SMALL, U.TEXT, false, HORIZONTAL_ALIGNMENT_CENTER))
 		bv.add_child(U.label(Fmt.money(earned), 28, U.TEXT, true, HORIZONTAL_ALIGNMENT_CENTER))
 		box.add_child(bv)
 		body.add_child(box)
-		if int(r["spent"]) > 0:
+		if float(r["spent"]) > 0.0:
 			body.add_child(U.stat_row("Gastos (mercadería y sueldos)", "-" + Fmt.money(r["spent"]), U.RED))
 		for id in r["per_business"]:
 			body.add_child(U.stat_row(m.data.business_by_id[id]["name"], "+" + Fmt.money(r["per_business"][id]), U.GREEN))

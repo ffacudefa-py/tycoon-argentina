@@ -27,16 +27,37 @@ func test_earn_caps_at_max() -> void:
 	eq(e.earn(5, "x"), 0, "nada más allá del tope")
 
 
+func test_tope_999_mil_T() -> void:
+	var m := make_model()
+	eq(m.economy.max_money, 999e21, "tope de datos = $999 mil T")
+	eq(Fmt.money(m.economy.max_money), "$999 mil T", "se ve como 999 mil T")
+	m.economy.money = 2e19       # más de lo que entra en int64
+	eq(m.economy.earn(5_000_000_000_000_000_000, "x"), 5_000_000_000_000_000_000, "acredita por encima de int64")
+	near(m.economy.money, 2.5e19, 1e6, "saldo por encima de 9,2 T")
+	check(m.economy.spend(289_000_000_000_000_000, "x"), "paga la mejora más cara")
+	m.economy.money = 999e21 - 1e18
+	m.economy.earn(9_000_000_000_000_000_000, "x")
+	eq(m.economy.money, 999e21, "satura en el tope")
+	var e2 := Economy.new()
+	e2.from_dict(JSON.parse_string(JSON.stringify(m.economy.to_dict())))
+	eq(e2.money, 999e21, "el tope sobrevive al guardado")
+	eq(Economy.clamp_int(e2.money), Economy.INT_SAFE, "a Firestore va saturado como int")
+	var old := Economy.new()
+	old.from_dict({"money": "900000000000000002", "lifetime_earned": "5"})
+	near(old.money, 9e17, 1000.0, "lee guardados viejos (enteros como texto)")
+
+
 func test_big_numbers_exact() -> void:
 	var e := Economy.new()
 	e.reset_run(0)
-	e.earn(900_000_000_000_000_001, "x")
+	e.earn(8_000_000_000_000_001, "x")   # exacto al peso hasta 9e15 (2^53)
 	e.earn(1, "x")
-	eq(e.money, 900_000_000_000_000_002, "suma exacta en enteros grandes")
+	eq(e.money, 8_000_000_000_000_002.0, "suma exacta al peso en montos grandes")
 	var d := e.to_dict()
+	eq(d["money"], "8000000000000002", "se guarda con todos los dígitos")
 	var e2 := Economy.new()
 	e2.from_dict(JSON.parse_string(JSON.stringify(d)))
-	eq(e2.money, 900_000_000_000_000_002, "sobrevive a JSON sin perder precisión")
+	eq(e2.money, 8_000_000_000_000_002.0, "sobrevive a JSON sin perder precisión")
 
 
 func test_format() -> void:
@@ -45,6 +66,7 @@ func test_format() -> void:
 	eq(Fmt.money(3_400_000), "$3,4 M")
 	eq(Fmt.money(2_100_000_000), "$2,1 mil M")
 	eq(Fmt.money(7_000_000_000_000), "$7 B")
+	eq(Fmt.money(3.5e21), "$3,5 mil T")
 	eq(Fmt.money(999.9), "$999")
 	eq(Fmt.cost(12_460), "$12,5 mil", "costo redondea hacia arriba")
 	eq(Fmt.money(12_460), "$12,4 mil", "saldo redondea hacia abajo")

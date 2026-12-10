@@ -10,7 +10,8 @@ extends RefCounted
 ## Protecciones de reloj:
 ## - Se guarda el máximo instante visto (max_seen). Si el reloj vuelve atrás,
 ##   no se paga nada y tampoco se "recupera" ese tiempo al adelantarlo de nuevo.
-## - Tope de 8 h (+ ventaja de prestigio "Caja fuerte").
+## - Tope de 8 h (+ ventaja de prestigio "Caja fuerte") para las ganancias; las
+##   cuentas regresivas corren el tiempo real completo (GameModel.advance_clocks).
 
 
 static func cap_seconds(m: GameModel) -> float:
@@ -23,7 +24,7 @@ static func apply(m: GameModel) -> Dictionary:
 	var last := float(m.time_state.get("last_active", 0.0))
 	var max_seen := float(m.time_state.get("max_seen", 0.0))
 	var result := {"elapsed": 0.0, "credited": 0.0, "capped": false, "clock_issue": false,
-		"earned": 0, "spent": 0, "per_business": {}, "stockouts": [], "salaries": 0}
+		"earned": 0.0, "spent": 0.0, "per_business": {}, "stockouts": [], "salaries": 0}
 	if last <= 0.0 or is_nan(now):
 		m.time_state["last_active"] = now
 		m.time_state["max_seen"] = maxf(max_seen, now)
@@ -41,6 +42,9 @@ static func apply(m: GameModel) -> Dictionary:
 	result["capped"] = elapsed > credited
 	if credited >= float(m.data.balance["offline_min_seconds"]) or credited > 0.0:
 		_simulate(m, credited, result)
+	# 15.5: las cuentas regresivas (turbo, eventos, esperas) siguen la hora real
+	# aunque se haya superado el tope offline.
+	m.advance_clocks(elapsed, credited)
 	m.time_state["last_active"] = now
 	m.time_state["max_seen"] = maxf(max_seen, now)
 	return result
@@ -63,8 +67,8 @@ static func _simulate(m: GameModel, seconds: float, result: Dictionary) -> void:
 		for id in m.owned_ids():
 			if not stockout_noted.has(id) and m.derive(id)["auto_sell"] and not m.has_stock(id) and m.biz[id]["orders"].is_empty():
 				stockout_noted[id] = t
-	result["earned"] = m.economy.run_earned - earned_before
-	result["spent"] = m.economy.run_spent - spent_before
+	result["earned"] = maxf(0.0, m.economy.run_earned - earned_before)
+	result["spent"] = maxf(0.0, m.economy.run_spent - spent_before)
 	result["salaries"] = int(m.economy.expense_by_reason.get("sueldos", 0)) - salaries_before
 	for id in per_before:
 		var diff := int(m.biz[id]["earned"]) - int(per_before[id])

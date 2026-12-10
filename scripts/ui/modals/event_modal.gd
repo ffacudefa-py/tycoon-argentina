@@ -37,6 +37,14 @@ static func open_list() -> void:
 			w_ref[0].close()
 			open(idx))
 		body.add_child(b)
+		# 15.5: la cuenta regresiva corre con el modal abierto.
+		_tick(body, func() -> bool:
+			if not _alive(m, inst):
+				b.disabled = true
+				b.text = "%s%s · terminó" % [e["name"], where]
+				return true
+			b.text = "%s%s · %s" % [e["name"], where, Fmt.duration(inst["remaining"])]
+			return true)
 	w_ref.append(Main.instance.modal_host.open("%d eventos activos" % active.size(), body, true, 300))
 
 
@@ -56,8 +64,17 @@ static func open(index: int) -> void:
 			"target": float(e["goal"]["target"]), "met": done, "money": false}))
 	if inst["business"] != "":
 		body.add_child(U.stat_row("Afecta a", m.data.business_by_id[inst["business"]]["name"]))
-	body.add_child(U.stat_row("Termina en", Fmt.duration(inst["remaining"])))
+	var ends := U.stat_row("Termina en", Fmt.duration(inst["remaining"]))
+	body.add_child(ends)
 	var w_ref := []
+	# 15.5: la cuenta regresiva corre con el modal abierto; si el evento termina, se cierra.
+	_tick(body, func() -> bool:
+		if not _alive(m, inst):
+			if not w_ref.is_empty() and is_instance_valid(w_ref[0]):
+				w_ref[0].close()
+			return false
+		(ends.get_node("Value") as Label).text = Fmt.duration(inst["remaining"])
+		return true)
 	for c in e.get("choices", []):
 		var cost := EventSystem.resolve_cost(m, index, c["id"])
 		var label: String = c["label"] + ((" · " + Fmt.cost(cost)) if cost > 0 else "")
@@ -68,3 +85,22 @@ static func open(index: int) -> void:
 				w_ref[0].close())
 		body.add_child(b)
 	w_ref.append(Main.instance.modal_host.open(e["name"], body, true, 300))
+
+
+## ¿Sigue activo este evento? (se compara la instancia, no el contenido)
+static func _alive(m: GameModel, inst: Dictionary) -> bool:
+	for a in m.events["active"]:
+		if is_same(a, inst):
+			return true
+	return false
+
+
+## Refresca cada 0,5 s mientras el modal está abierto. `upd` devuelve false para parar.
+static func _tick(body: Control, upd: Callable) -> void:
+	var t := Timer.new()
+	t.wait_time = 0.5
+	t.autostart = true
+	t.timeout.connect(func() -> void:
+		if not upd.call():
+			t.stop())
+	body.add_child(t)

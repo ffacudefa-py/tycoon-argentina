@@ -12,6 +12,7 @@ var _claim_cards: Array = []  ## tarjetas con RECLAMAR en la lista visible
 var _list: VBoxContainer
 var _bars: Array = []        ## [ProgressBar, Label, Callable progreso]
 var _timer := 0.0
+var _daily_btn: Button          ## 15.5: "Volvé en …" con cuenta regresiva hasta medianoche
 ## Mientras sale la tarjeta de una misión reclamada, la lista no se rearma.
 var _hold := false
 var _pending := false
@@ -137,8 +138,9 @@ func _build_daily() -> void:
 	col.add_child(strip)
 	var cur := ProgressionSystem.current_daily_reward(m)
 	col.add_child(U.para("Hoy: %s — %s" % [cur["label"], ProgressionSystem.describe(m, cur["reward"])], U.SIZE_SMALL, U.TEXT))
-	var b := U.button("¡Reclamar!" if can["ok"] else "Volvé mañana", "verde" if can["ok"] else "gris", "regalo", 30)
+	var b := U.button("¡Reclamar!" if can["ok"] else _daily_wait_text(), "verde" if can["ok"] else "gris", "regalo", 30)
 	b.disabled = not can["ok"]
+	_daily_btn = null if can["ok"] else b
 	U.on_press(b, func() -> void:
 		Main.instance.result(ProgressionSystem.claim_daily_reward(m))
 		rebuild(), "")
@@ -286,7 +288,21 @@ func _process(delta: float) -> void:
 		_refresh()
 
 
+func _daily_wait_text() -> String:
+	if ProgressionSystem.clock_suspicious(m):
+		return "Volvé mañana"
+	return "Volvé en " + Fmt.duration(ProgressionSystem.seconds_to_next_day(m))
+
+
 func _refresh() -> void:
+	# 15.5: la recompensa diaria cuenta hasta medianoche y se habilita sola.
+	if _daily_btn != null and is_instance_valid(_daily_btn):
+		if ProgressionSystem.can_claim_daily_reward(m)["ok"]:
+			_daily_btn = null
+			ProgressionSystem.ensure_daily(m)
+			rebuild()
+			return
+		_daily_btn.text = _daily_wait_text()
 	for b in _bars:
 		var v: float = b[2].call()
 		var target: float = b[3]

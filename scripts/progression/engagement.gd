@@ -229,7 +229,7 @@ static func next_goal(m: GameModel, bid: String) -> Dictionary:
 			best_cost = int(st["cost"])
 			best_name = m.upgrade_name(bid, u["id"])
 	if best_cost > 0:
-		var money := float(maxi(0, m.economy.money))
+		var money := maxf(0.0, m.economy.money)
 		var txt := ("Ya podés comprar: %s" % best_name) if money >= best_cost else ("Mejora \"%s\": %s" % [best_name, Fmt.cost(best_cost)])
 		goals.append({"text": txt, "value": clampf(money / float(best_cost), 0.0, 1.0)})
 	if goals.is_empty():

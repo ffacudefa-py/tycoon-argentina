@@ -188,6 +188,9 @@
   form .btn { width: 100%; margin-top: 20px; }
   .msg { min-height: 26px; margin-top: 10px; font: 22px/1.1 "VT323", monospace; }
   .msg.ok { color: var(--green); } .msg.bad { color: #b0303e; }
+  /* App Check: el aviso de reCAPTCHA va como texto bajo el botón (lo permite Google). */
+  .grecaptcha-badge { visibility: hidden; }
+  .rc { margin-top: 6px; font-size: 14px; line-height: 1.3; opacity: .75; }
   .hp { position: absolute; left: -9999px; }
   .done { text-align: center; padding: 10px 4px; }
   .done img { width: 128px; margin: 0 auto 8px; animation: bob 4s ease-in-out infinite; }
@@ -341,6 +344,7 @@
       <label class="check"><input type="checkbox" id="consent"><span>Tengo 13 años o más y acepto que usen este email sólo para invitarme a la prueba y escribirme sobre ella (<a href="privacidad.html" target="_blank">política de privacidad</a>).</span></label>
       <button type="submit" class="btn" id="go">Quiero ser Pionero</button>
       <div class="msg" id="msg" role="status"></div>
+      <p class="rc">Protegido por reCAPTCHA: se aplican la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de privacidad</a> y las <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Condiciones</a> de Google.</p>
     </form>
   </div>
 </section>
@@ -394,13 +398,48 @@ const MAILER_URL = "https://script.google.com/macros/s/AKfycbxvfa0HtV403eOHURDLl
 // Pruebas locales contra el emulador: pioneros.html?emu=1
 const HOST = new URLSearchParams(location.search).has("emu") ? "http://127.0.0.1:8080" : "https://firestore.googleapis.com";
 
+// 15.5: Firebase App Check con reCAPTCHA Enterprise, sin el SDK (mismo flujo que
+// scripts/auth/app_check.gd en el juego): token de reCAPTCHA → canje por REST →
+// header X-Firebase-AppCheck. Nunca frena el alta más de 5 s: sin token sale igual.
+const RECAPTCHA_KEY = "6Lc1d0QuAAAAAMbl9zOPONuJi3s4kTxDBUQAtoCt";
+const WEB_APP = "1:425885621323:web:1379699cc49625c35981ce";
+let rcLoad = null;
+function loadRecaptcha() {
+  if (!rcLoad) rcLoad = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = `https://www.google.com/recaptcha/enterprise.js?render=${RECAPTCHA_KEY}`;
+    s.async = true;
+    s.onload = () => grecaptcha.enterprise.ready(ok);
+    s.onerror = fail;
+    document.head.appendChild(s);
+  });
+  return rcLoad;
+}
+async function appCheckToken() {
+  if (HOST.startsWith("http://127")) return "";
+  const work = (async () => {
+    await loadRecaptcha();
+    const rc = await grecaptcha.enterprise.execute(RECAPTCHA_KEY, { action: "fire_app_check" });
+    const r = await fetch(`https://firebaseappcheck.googleapis.com/v1/projects/coronadosdegloria/apps/${WEB_APP}:exchangeRecaptchaEnterpriseToken?key=${KEY}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recaptchaEnterpriseToken: rc }) });
+    return r.ok ? ((await r.json()).token || "") : "";
+  })().catch((e) => { console.warn("App Check", e); return ""; });
+  return Promise.race([work, new Promise((ok) => setTimeout(() => ok(""), 5000))]);
+}
+// Se precarga apenas abre la página, así al tocar el botón ya está listo.
+if (!HOST.startsWith("http://127")) loadRecaptcha().catch(() => {});
+
 async function signup(name, email, android) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 20000);
   try {
+    const ac = await appCheckToken();
+    const headers = { "Content-Type": "application/json" };
+    if (ac) headers["X-Firebase-AppCheck"] = ac;
     const r = await fetch(`${HOST}/v1/${PROJ}/documents:commit?key=${KEY}`, {
       method: "POST", signal: ctl.signal,
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ writes: [{
         update: { name: `${PROJ}/documents/signups/${email}`, fields: {
           name: { stringValue: name }, email: { stringValue: email },

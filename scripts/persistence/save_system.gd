@@ -172,8 +172,8 @@ static func validate_payload(payload: Dictionary, data: GameData) -> String:
 	for key in ["economy", "businesses", "profile", "time"]:
 		if not payload.get(key) is Dictionary:
 			return "falta '%s'" % key
-	var money := Economy.s2i(payload["economy"].get("money", -1))
-	if money < 0:
+	var money := Economy.s2f(payload["economy"].get("money", -1))
+	if money < 0.0:
 		return "dinero inválido"
 	var b: Dictionary = payload["businesses"]
 	if not payload.get("fresh_start", false) and not b.get(data.first_business()) is Dictionary:

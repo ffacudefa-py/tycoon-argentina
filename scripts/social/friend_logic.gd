@@ -129,7 +129,7 @@ static func profile_of(m: GameModel, uid: String, code: String) -> Dictionary:
 		"company": str(m.profile["company"]),
 		"avatar": str(m.profile["avatar"]),
 		"stage": m.stage,
-		"lifetime": m.economy.lifetime_earned,
+		"lifetime": Economy.clamp_int(m.economy.lifetime_earned),
 		"prestige": int(m.prestige.get("count", 0)),
 		"code": code,
 		"photo": "",

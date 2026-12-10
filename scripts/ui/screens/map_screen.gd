@@ -573,17 +573,29 @@ static func rival_card(rid: String) -> Control:
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
 	top.add_child(n)
-	top.add_child(U.label("Poder %d/10" % int(st["power"]), U.SIZE_SMALL, U.RED if int(st["power"]) >= 6 else U.TEXT_SOFT, true))
+	var power := U.label("", U.SIZE_SMALL, U.TEXT_SOFT, true)
+	top.add_child(power)
 	col.add_child(top)
 	if str(st.get("last", "")) != "":
 		col.add_child(U.para(st["last"], U.SIZE_SMALL, U.TEXT_SOFT))
-	var cd := float(st.get("cooldown", 0.0))
 	var b := UiColors.buy_button("CAMPAÑA", RivalSystem.campaign_cost(m), func() -> void: Main.instance.result(RivalSystem.campaign(m, rid)), 36)
-	var why := ""
-	if cd > 0.0:
-		why = "Marketing descansa: " + Fmt.duration(cd)
-	elif int(st["power"]) <= 1:
-		why = "Ya está en su mínimo"
-	UiColors.set_cost(b, RivalSystem.campaign_cost(m), why)
+	# 15.5: la espera de marketing y el poder se actualizan con la tarjeta abierta.
+	var upd := func() -> void:
+		var p := int(st["power"])
+		power.text = "Poder %d/10" % p
+		power.add_theme_color_override("font_color", U.RED if p >= 6 else U.TEXT_SOFT)
+		var cd := float(st.get("cooldown", 0.0))
+		var why := ""
+		if cd > 0.0:
+			why = "Marketing descansa: " + Fmt.duration(cd)
+		elif p <= 1:
+			why = "Ya está en su mínimo"
+		UiColors.set_cost(b, RivalSystem.campaign_cost(m), why)
+	upd.call()
+	var t := Timer.new()
+	t.wait_time = 0.5
+	t.autostart = true
+	t.timeout.connect(upd)
+	card.add_child(t)
 	col.add_child(b)
 	return card

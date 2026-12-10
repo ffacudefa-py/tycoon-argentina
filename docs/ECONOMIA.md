@@ -2,16 +2,20 @@
 
 ## Números
 
-- Saldo en **pesos enteros, int64**: sin errores de redondeo acumulados. Las
-  fracciones (precios con centavos, multiplicadores) se acumulan en un `carry` por
-  negocio y se acreditan al llegar a $1.
-- **Tope de seguridad: $1e18** (`balance.max_money`). `earn()` satura, los costos que
-  superan el rango se consideran inalcanzables. Con el contenido actual una partida
-  normal queda varios órdenes por debajo (la distribuidora a nivel 100 es el techo).
-- Si en el futuro el contenido necesita más de 1e18: migrar `Economy` a un número
-  mantisa+exponente, subir `Migrations.CURRENT_VERSION` y convertir los strings del
-  guardado. La lógica nunca lee textos de la UI (`Fmt` es sólo presentación).
-- Formato: `$950`, `$12,5 mil`, `$3,4 M`, `$2,1 mil M`, `$7 B` (billón), `mil B`, `T`.
+- Precios, costos y premios en **pesos enteros, int64**: sin errores de redondeo
+  acumulados. Las fracciones (precios con centavos, multiplicadores) se acumulan en
+  un `carry` por negocio y se acreditan al llegar a $1.
+- **Tope: $999 mil T = 9,99e23** (`balance.max_money`, `Economy.MAX_MONEY`). No entra
+  en un int64 (máx. ~9,2e18), así que desde 15.5 el **saldo y los acumulados**
+  (`money`, `run_earned`, `lifetime_earned`, `run_spent`, ingresos/gastos por
+  categoría) son float de doble precisión: exactos al peso hasta 9e15 y con error
+  relativo ~1e-16 por encima. `earn()` satura en el tope; `spend()` nunca deja
+  negativo. La compra más cara del contenido actual es ~$289 mil B (mejora de la
+  panadería), muy por debajo.
+- Guardado: los montos van como texto con todos los dígitos (`Economy.f2s`, "%.0f");
+  `s2f` lee también los enteros-texto de partidas viejas. A Firestore (`money`,
+  `lifetime`, que las reglas exigen int) van saturados con `Economy.clamp_int`.
+- Formato: `$950`, `$12,5 mil`, `$3,4 M`, `$2,1 mil M`, `$7 B` (billón), `mil B`, `T`, `mil T`.
   Los saldos redondean hacia abajo y los precios hacia arriba.
 
 ## Ritmo de ganancias (0.7)
@@ -81,3 +85,21 @@ de aviso una suba de 8 % en mercadería; los precios acompañan 90 s después; �
 máximo ×4. Costos de niveles/mejoras no cambian, así el dinero ahorrado no pierde valor.
 Se probó en `test_inflation_optional_and_bounded`. Para dejarla activa por defecto:
 `SettingsData.DEFAULTS["inflation"] = true`.
+
+
+## Relojes y cuentas regresivas (15.5)
+
+- Con el juego abierto todo avanza en `GameModel.simulate` (pasos de 0,1 s desde
+  el autoload `Game`, que nunca se pausa: los menús no detienen nada). Un tirón de
+  hasta 5 s se recupera; más de 5 s (app suspendida) se cobra como offline.
+- Con la app cerrada, `OfflineCalculator` simula las ganancias hasta el tope
+  offline (8 h + Caja fuerte) y después `GameModel.advance_clocks` adelanta por el
+  **tiempo real completo** las cuentas regresivas: turbos, eventos activos, espera
+  de candidatos, descanso de marketing, espera del juicio, enfriamiento del combo y
+  la decisión pendiente (si vence, elige la opción por defecto). Anuncios, seguridad
+  y multas usan hora absoluta. A propósito NO corren cerrados: la aparición de
+  eventos/decisiones/jugadas/robos y el ataque del Holding.
+- Las pantallas y modales con cuenta regresiva se refrescan solos (0,25-1 s):
+  evento (detalle y lista), tarjeta del rival, recompensa diaria ("Volvé en …",
+  se habilita sola a medianoche), decisión (se cierra si vence), Administrar, mapa,
+  provincia, Holding, tira de objetivos, anuncios y juicio en la barra superior.

@@ -139,7 +139,7 @@ static func claim_all(m: GameModel) -> Dictionary:
 		count += 1
 	if count == 0:
 		return {"ok": false, "msg": "No hay premios para reclamar.", "count": 0, "money": 0}
-	var money := maxi(0, m.economy.money - before)
+	var money := maxf(0.0, m.economy.money - before)
 	var msg := "¡Reclamaste %d premio%s!" % [count, "" if count == 1 else "s"]
 	if money > 0:
 		msg = "¡Reclamaste %d premio%s: %s!" % [count, "" if count == 1 else "s", Fmt.money(money)]
@@ -165,6 +165,12 @@ static func unclaimed_count(m: GameModel) -> int:
 
 static func day_index(m: GameModel) -> int:
 	return int(floor((m.now() + m.tz_bias_minutes * 60.0) / 86400.0))
+
+
+## 15.5: segundos hasta que empieza el día siguiente (recompensa y diarias).
+static func seconds_to_next_day(m: GameModel) -> float:
+	var local := m.now() + m.tz_bias_minutes * 60.0
+	return maxf(0.0, float(day_index(m) + 1) * 86400.0 - local)
 
 
 ## El reloj del celular se atrasó respecto del máximo visto: algo raro.

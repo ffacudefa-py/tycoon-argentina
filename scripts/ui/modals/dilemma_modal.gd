@@ -55,6 +55,7 @@ static func open() -> void:
 	body.add_child(opts)
 	var w := Main.instance.modal_host.open("¡Jugada rival!" if is_move else "Decisión", body, true, 320).with_help("rivales" if is_move else "decisiones")
 	var opt_list: Array = d["options"]
+	var answered := [false]
 	for i in opt_list.size():
 		var o: Dictionary = opt_list[i]
 		var price := DilemmaSystem.option_cost(m, o)
@@ -69,6 +70,7 @@ static func open() -> void:
 			if not r["ok"]:
 				Main.instance.result(r)
 				return
+			answered[0] = true
 			_outcome(opts, r["msg"]))
 		opts.add_child(b)
 		if hint != "":
@@ -76,6 +78,10 @@ static func open() -> void:
 	# Cuánto falta para que el personaje se canse de esperar.
 	var tick := func() -> void:
 		var p: Dictionary = m.story.get("pending", {})
+		# 15.5: si se cansó de esperar con la ventana abierta, se cierra (ya eligió por vos).
+		if p.is_empty() and not answered[0] and is_instance_valid(w):
+			w.close()
+			return
 		if is_instance_valid(left):
 			left.text = ("Espera tu respuesta: %s" % Fmt.duration(float(p.get("remaining", 0.0)))) if not p.is_empty() else ""
 	tick.call()

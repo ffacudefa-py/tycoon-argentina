@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ar.coronados.appcheck">
+    <!-- Sin uses-sdk, el manifest merger agrega permisos implícitos (READ_PHONE_STATE, almacenamiento). -->
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
+    <application>
+        <meta-data android:name="org.godotengine.plugin.v2.CoronadosAppCheck" android:value="ar.coronados.appcheck.CoronadosAppCheck" />
+    </application>
+</manifest>

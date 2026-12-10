@@ -62,12 +62,20 @@ func _ready() -> void:
 			save_soon())
 
 
+## 15.5: tiempo ya transcurrido que la simulación (pasos de tick_seconds) todavía
+## no procesó. La UI lo suma para dibujar barras fluidas entre pasos.
+func pending_time() -> float:
+	return _acc
+
+
 func _process(delta: float) -> void:
 	var wall := m.now()
 	if wall - _last_wall > 5.0:
-		_handle_gap()
+		_handle_gap()           # app suspendida: se cobra como offline
+	else:
+		# Un tirón de hasta 5 s también cuenta (antes se perdía todo lo que pasara de 0,5 s).
+		_acc += minf(delta, 5.0)
 	_last_wall = m.now()
-	_acc += minf(delta, 0.5)
 	while _acc >= _tick:
 		m.simulate(_tick)
 		_acc -= _tick

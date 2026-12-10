@@ -66,7 +66,7 @@ static func can_bribe(m: GameModel, zid: String) -> Dictionary:
 		return GameModel.fail("Ya estás arreglando con la policía.")
 	if bribes_left_today(m) <= 0:
 		return GameModel.fail("La comisaría no atiende más por hoy: volvé mañana.")
-	if m.economy.money < bribe_cost(m):
+	if not m.economy.can_afford(bribe_cost(m)):
 		return GameModel.fail("No te alcanza (%s)." % Fmt.cost(bribe_cost(m)))
 	return GameModel.ok()
 

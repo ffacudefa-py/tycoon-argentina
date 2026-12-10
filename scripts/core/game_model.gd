@@ -10,7 +10,7 @@ extends RefCounted
 ## son módulos de funciones estáticas que operan sobre este estado, para que
 ## todo lo que se guarda viva en un solo lugar serializable.
 
-signal money_changed(money: int, delta: int)
+signal money_changed(money: float, delta: int)
 signal business_changed(id: String)
 signal businesses_changed
 signal sale(id: String, revenue: int)
@@ -72,14 +72,14 @@ func _init(p_data: GameData = null, p_clock: Callable = Callable()) -> void:
 	data = p_data if p_data != null else GameData.load_default()
 	clock = p_clock if p_clock.is_valid() else func() -> float: return Time.get_unix_time_from_system()
 	economy.clock = clock
-	economy.max_money = int(data.balance["max_money"])
+	economy.max_money = float(data.balance["max_money"])
 	economy.changed.connect(_on_money_changed)
 	rng.randomize()
 	tz_bias_minutes = int(Time.get_time_zone_from_system().get("bias", 0))
 	new_game()
 
 
-func _on_money_changed(money: int, delta: int) -> void:
+func _on_money_changed(money: float, delta: int) -> void:
 	money_changed.emit(money, delta)
 
 
@@ -108,7 +108,7 @@ func new_game() -> void:
 	missions = {"main_index": 0, "completed": {}, "claimed": {}}
 	daily_missions = {"day": -1, "list": [], "baseline": {}, "completed": {}, "claimed": {}}
 	time_state = {"last_active": now(), "max_seen": now()}
-	economy.lifetime_earned = 0
+	economy.lifetime_earned = 0.0
 	_reset_run()
 	# Primera partida: el primer negocio arranca cerrado y sin mercadería; la
 	# misión guiada enseña abrir → comprar mercadería → vender.
@@ -361,8 +361,8 @@ func income_rate() -> float:
 
 ## Saldo neto: efectivo menos sueldos atrasados. Es lo que muestra la barra
 ## superior; queda negativo mientras se deben sueldos.
-func net_balance() -> int:
-	return economy.money - salary_debt
+func net_balance() -> float:
+	return economy.money - float(salary_debt)
 
 
 func employee_efficiency(e: Dictionary) -> float:
@@ -590,7 +590,7 @@ func max_affordable_levels(id: String) -> int:
 	var first := float(def["level_cost_base"]) * pow(g, level - 1) * level_cost_multiplier()
 	var n := int(floor(log(float(economy.money) * (g - 1.0) / first + 1.0) / log(g)))
 	n = clampi(n, 0, room)
-	while n > 0 and level_cost(id, n) > economy.money:
+	while n > 0 and float(level_cost(id, n)) > economy.money:
 		n -= 1
 	return n
 
@@ -706,8 +706,8 @@ func restock(id: String, automatic := false) -> Dictionary:
 	var fraction := 1.0
 	var pay: int = q["total"]
 	var d := derive(id)
-	if economy.money < pay:
-		pay = economy.money
+	if economy.money < float(pay):
+		pay = Economy.clamp_int(economy.money)
 		fraction = float(pay) / float(q["exact"])
 		if pay <= 0:
 			return _emergency_stock(id, d)
@@ -1035,6 +1035,34 @@ func simulate(dt: float, offline := false) -> void:
 		if _progress_timer >= 1.0:
 			_progress_timer = 0.0
 			update_progress()
+
+
+## 15.5: relojes que siguen la hora real aunque el juego esté cerrado.
+## OfflineCalculator simula `simulated` segundos (hasta el tope offline) con la
+## lógica completa; acá se adelantan las cuentas regresivas por el resto del
+## tiempo real (`elapsed`), y las que la simulación offline no corre, por todo.
+## No avanzan con la app cerrada (a propósito): la aparición de eventos,
+## decisiones, jugadas de magnates, robos y el ataque del Holding (perderías
+## una provincia sin poder defenderla).
+func advance_clocks(elapsed: float, simulated: float) -> void:
+	if elapsed <= 0.0:
+		return
+	var extra := maxf(0.0, elapsed - simulated)
+	if extra > 0.0:
+		_advance_boosts(extra)
+		EventSystem.advance_active(self, extra, true)
+		for id in biz:
+			var s: Dictionary = biz[id]
+			if float(s.get("reroll_cd", 0.0)) > 0.0:
+				s["reroll_cd"] = maxf(0.0, float(s["reroll_cd"]) - extra)
+	# Lo que la simulación offline no corre: todo el tiempo real.
+	for rid in rivals:
+		var st: Dictionary = rivals[rid]
+		if float(st.get("cooldown", 0.0)) > 0.0:
+			st["cooldown"] = maxf(0.0, float(st["cooldown"]) - elapsed)
+	hard["lawsuit_cd"] = maxf(0.0, float(hard.get("lawsuit_cd", 0.0)) - elapsed)
+	Engagement.advance(self, elapsed)              # el combo se enfría
+	DilemmaSystem.advance_pending(self, elapsed)
 
 
 func _advance_boosts(dt: float) -> void:

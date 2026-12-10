@@ -577,11 +577,18 @@ func _call(method: int, path: String, body: Variant = null) -> Dictionary:
 	var token: String = box[0]
 	if token == "":
 		return {"code": 401, "data": {}}
+	# 15.5: App Check (ver scripts/auth/app_check.gd); sin token sale igual.
+	var acb := [null]
+	AppCheck.get_token(func(t: String) -> void: acb[0] = t)
+	while acb[0] == null:
+		await get_tree().process_frame
 	var url := CloudSync.docs_root(project_id) + ("" if path.begins_with(":") else "/") + path
 	var http := HTTPRequest.new()
 	http.timeout = TIMEOUT
 	add_child(http)
 	var headers := PackedStringArray(["Authorization: Bearer " + token, "Content-Type: application/json"])
+	if str(acb[0]) != "":
+		headers.append(AppCheck.header(str(acb[0])))
 	var err := http.request(url, headers, method, "" if body == null else JSON.stringify(body))
 	if err != OK:
 		http.queue_free()

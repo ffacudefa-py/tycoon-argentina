@@ -3,15 +3,13 @@ extends RefCounted
 ## "Novedades": se muestra una vez por versión al entrar al juego (Ajustes guarda
 ## la última vista en news_seen). No aparece en las capturas automáticas.
 
-const VERSION := "15.4"
-const TITLE := "Novedades 15.4"
+const VERSION := "15.5"
+const TITLE := "Novedades 15.5"
 const ITEMS := [
-	["corona", "Prestigio nuevo", "Los puntos ahora salen de lo que conquistás (60 por toda la Argentina) y no de la plata. Si ya habías fundado grupos, tus puntos y ventajas volvieron a cero: los grupos fundados siguen contando. Al llegar a CABA te avisa la franja violeta."],
-	["trofeo", "Seis jefes de región", "Cada región tiene un magnate con apodo: La Dama del Azúcar, El Colorado, La Condesa, La Tormenta, El Toro y El Lobo. Te hacen jugadas, te esperan en la última provincia y a veces pasan por tu negocio."],
-	["persona", "Decisiones con personajes", "Ramón, el inspector Gómez, la intendenta, el sindicato y más te plantean dilemas. Lo que elegís vuelve más adelante."],
-	["camion", "Cadenas productivas", "Juntá negocios que se abastecen entre sí y firmá contratos: hasta +65 % en las ventas de toda la cadena."],
-	["alerta", "El Holding del Plata", "Con toda la Argentina conquistada, El Lobo intenta comprarte provincias. Defendelas y ganale la asamblea final."],
-	["grafico", "Precios más justos", "Abrir un negocio y sus primeros niveles ya no son gratis. Las mejoras de los últimos negocios cuestan mucho menos que antes."],
+	["billete", "Plata sin techo", "El tope de plata sube a $999 mil T: ninguna mejora del final queda fuera de alcance."],
+	["calendario", "Relojes en vivo", "Turbos, eventos, esperas y la recompensa diaria cuentan solos con el menú abierto y siguen corriendo con el juego cerrado. La diaria se habilita sola a medianoche."],
+	["check", "Más seguridad", "El juego comprueba con Google Play que es la app original antes de hablar con el servidor: así se frenan bots y abusos que podían dejar a todos sin partida en la nube."],
+	["grafico", "Botones que entran", "Los precios largos ya no empujan los botones fuera de la pantalla y la barra de venta avanza fluida."],
 ]
 
 

@@ -72,11 +72,7 @@ static func spawn_move(m: GameModel, mv: Dictionary, params: Dictionary) -> Dict
 static func advance(m: GameModel, dt: float) -> void:
 	if m.data.dilemmas.is_empty():
 		return
-	var p: Dictionary = m.story.get("pending", {})
-	if not p.is_empty():
-		p["remaining"] = float(p.get("remaining", 0.0)) - dt
-		if p["remaining"] <= 0.0:
-			_expire(m)
+	if advance_pending(m, dt):
 		return
 	if m.owned_ids().size() < int(cfg(m).get("min_businesses", 2)) or not bool(m.tutorial.get("done", false)):
 		return
@@ -84,6 +80,18 @@ static func advance(m: GameModel, dt: float) -> void:
 	if m.story["next_in"] <= 0.0:
 		m.story["next_in"] = m.rng.randf_range(float(cfg(m)["interval_min"]), float(cfg(m)["interval_max"]))
 		spawn(m)
+
+
+## Descuenta la espera de la decisión abierta; true si había una. Corre también
+## con la app cerrada (GameModel.advance_clocks): si vence, elige la opción por defecto.
+static func advance_pending(m: GameModel, dt: float) -> bool:
+	var p: Dictionary = m.story.get("pending", {})
+	if p.is_empty():
+		return false
+	p["remaining"] = float(p.get("remaining", 0.0)) - dt
+	if p["remaining"] <= 0.0:
+		_expire(m)
+	return true
 
 
 static func eligible(m: GameModel) -> Array:

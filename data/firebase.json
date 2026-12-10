@@ -1,5 +1,10 @@
 {
- "_doc": "Proyecto Firebase del juego: Authentication (email y contraseña) y Firestore (saves/<uid>, reglas en firestore.rules). La api_key web identifica al proyecto, no es un secreto; la seguridad la dan las reglas y la configuración de Authentication. Ver docs/CUENTAS.md.",
- "project_id": "coronadosdegloria",
- "api_key": "AIzaSyCQMudrTolNqv76fCax76g5fzLp3Dgw_gQ"
+  "_doc": "Proyecto Firebase del juego: Authentication (email y contraseña) y Firestore (saves/<uid>, reglas en firestore.rules). La api_key web identifica al proyecto, no es un secreto; la seguridad la dan las reglas y la configuración de Authentication. Ver docs/CUENTAS.md.",
+  "project_id": "coronadosdegloria",
+  "api_key": "AIzaSyCQMudrTolNqv76fCax76g5fzLp3Dgw_gQ",
+  "app_check": {
+    "_doc": "15.5: Firebase App Check (scripts/auth/app_check.gd). android_app_id = app Android registrada en Firebase; project_number = proyecto de Google Cloud para Play Integrity.",
+    "android_app_id": "1:425885621323:android:819dddeca6b2dc305981ce",
+    "project_number": "425885621323"
+  }
 }

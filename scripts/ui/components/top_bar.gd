@@ -174,7 +174,7 @@ func _process(delta: float) -> void:
 		_refresh_income()
 
 
-func _on_money_changed(money: int, delta: int) -> void:
+func _on_money_changed(money: float, delta: int) -> void:
 	if delta <= 0:
 		return
 	var ledger: Array = Game.m.economy.ledger

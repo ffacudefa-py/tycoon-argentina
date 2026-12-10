@@ -249,3 +249,40 @@ func test_migration_v5_sueldos_a_la_base_nueva() -> void:
 func test_foto_no_se_comparte_de_fabrica() -> void:
 	eq(SettingsData.DEFAULTS["share_photo_ok"], false, "apagado de fábrica")
 	check(not SettingsData.DEFAULTS.has("share_photo"), "la clave de la beta no se respeta")
+
+
+## 15.5: las cuentas regresivas siguen la hora real con la app cerrada, aunque
+## se pase el tope offline de las ganancias (8 h).
+func test_relojes_corren_con_la_app_cerrada() -> void:
+	var m := make_model()
+	m.update_progress()
+	m.add_boost(2.0, 10 * 3600.0)                       # turbo de 10 h
+	m.biz[B0]["reroll_cd"] = 9 * 3600.0
+	var rid: String = m.rivals.keys()[0]
+	m.rivals[rid]["cooldown"] = 600.0
+	m.hard["lawsuit_cd"] = 600.0
+	m.engage["combo"] = 3.0
+	m.engage["combo_t"] = 0.0
+	m.events["active"].append({"id": m.data.events_cfg["events"][0]["id"], "business": "", "remaining": 9 * 3600.0})
+	advance_clock(12 * 3600.0)
+	var r := OfflineCalculator.apply(m)
+	check(r["capped"], "las ganancias se cortan en el tope offline")
+	check(m.boosts.is_empty(), "el turbo de 10 h terminó tras 12 h cerrado")
+	eq(float(m.biz[B0]["reroll_cd"]), 0.0, "la espera de candidatos terminó")
+	eq(float(m.rivals[rid]["cooldown"]), 0.0, "marketing descansó (el rival no corre offline)")
+	eq(float(m.hard["lawsuit_cd"]), 0.0, "espera del juicio")
+	eq(m.events["active"].size(), 0, "el evento de 9 h terminó")
+	near(float(m.engage["combo"]), 1.0, 0.001, "el combo se enfrió")
+
+
+func test_relojes_parciales_con_la_app_cerrada() -> void:
+	var m := make_model()
+	m.update_progress()
+	m.add_boost(2.0, 3600.0)
+	var rid: String = m.rivals.keys()[0]
+	m.rivals[rid]["cooldown"] = 900.0
+	advance_clock(600.0)
+	OfflineCalculator.apply(m)
+	eq(m.boosts.size(), 1, "turbo de 1 h sigue tras 10 min")
+	near(float(m.boosts[0]["remaining"]), 3000.0, 1.0, "le quedan 50 min")
+	near(float(m.rivals[rid]["cooldown"]), 300.0, 1.0, "a marketing le quedan 5 min")

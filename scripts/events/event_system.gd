@@ -10,6 +10,20 @@ extends RefCounted
 
 
 static func advance(m: GameModel, dt: float, offline: bool) -> void:
+	advance_active(m, dt, offline)
+	if offline:
+		return
+	_advance_inflation(m, dt)
+	m.events["next_in"] = float(m.events["next_in"]) - dt
+	if m.events["next_in"] <= 0.0:
+		var cfg: Dictionary = m.data.events_cfg
+		m.events["next_in"] = m.rng.randf_range(float(cfg["interval_min"]), float(cfg["interval_max"]))
+		try_spawn(m)
+
+
+## Sólo descuenta la duración de los eventos activos (también la usa
+## GameModel.advance_clocks con el tiempo real que la app estuvo cerrada).
+static func advance_active(m: GameModel, dt: float, offline: bool) -> void:
 	var active: Array = m.events["active"]
 	var ended := false
 	for i in range(active.size() - 1, -1, -1):
@@ -23,14 +37,6 @@ static func advance(m: GameModel, dt: float, offline: bool) -> void:
 	if ended:
 		m.invalidate()
 		m.events_changed.emit()
-	if offline:
-		return
-	_advance_inflation(m, dt)
-	m.events["next_in"] = float(m.events["next_in"]) - dt
-	if m.events["next_in"] <= 0.0:
-		var cfg: Dictionary = m.data.events_cfg
-		m.events["next_in"] = m.rng.randf_range(float(cfg["interval_min"]), float(cfg["interval_max"]))
-		try_spawn(m)
 
 
 static func eligible(m: GameModel) -> Array:

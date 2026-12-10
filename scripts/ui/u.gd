@@ -123,6 +123,39 @@ static func button(text: String, style := "crema", icon_name := "", min_h := 26,
 	return b
 
 
+## 15.5: botón cuyo texto cambia (precios que crecen hasta "mil B"). El texto
+## ya no cuenta para el ancho mínimo (clip_text): si no, un precio largo estira
+## la columna entera y deja botones fuera de la pantalla. fit_button_font()
+## elige la letra más grande de `sizes` con la que entra cada renglón.
+static func fit_button(b: Button) -> void:
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
+static func fit_button_font(b: Button, sizes: Array) -> void:
+	var avail := b.size.x
+	if avail <= 1.0:
+		return
+	var sb := b.get_theme_stylebox("normal")
+	if sb:
+		avail -= sb.get_minimum_size().x
+	if b.icon:
+		avail -= b.icon.get_width() + b.get_theme_constant("h_separation")
+	var font := b.get_theme_font("font")
+	var chosen: int = sizes[-1]
+	for s in sizes:
+		var fits := true
+		for line in b.text.split("\n"):
+			if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > avail:
+				fits = false
+				break
+		if fits:
+			chosen = s
+			break
+	if b.get_theme_font_size("font_size") != chosen:
+		b.add_theme_font_size_override("font_size", chosen)
+
+
 ## Feedback al tocar: el botón se aplasta un poco (además del "hundido" del
 ## estilo) y se aclara; al soltar vuelve con un rebote elástico. Sólo visual:
 ## no cambia el área táctil. Con "Reducir movimiento" sólo vibra.

@@ -125,10 +125,15 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, connectFirestoreEmulator, collection, getDocs, getDoc, setDoc, doc, updateDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const app = initializeApp({ apiKey: "AIzaSyCQMudrTolNqv76fCax76g5fzLp3Dgw_gQ", authDomain: "coronadosdegloria.firebaseapp.com", projectId: "coronadosdegloria" });
+const app = initializeApp({ apiKey: "AIzaSyCQMudrTolNqv76fCax76g5fzLp3Dgw_gQ", authDomain: "coronadosdegloria.firebaseapp.com", projectId: "coronadosdegloria", appId: "1:425885621323:web:1379699cc49625c35981ce" });
+// 15.5: App Check (reCAPTCHA Enterprise). El SDK suma el token a Auth y Firestore.
+if (!new URLSearchParams(location.search).has("emu")) {
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider("6Lc1d0QuAAAAAMbl9zOPONuJi3s4kTxDBUQAtoCt"), isTokenAutoRefreshEnabled: true });
+}
 const auth = getAuth(app);
 const db = getFirestore(app);
 if (new URLSearchParams(location.search).has("emu")) {
