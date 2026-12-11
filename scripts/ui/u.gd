@@ -66,6 +66,13 @@ static func icon32_tex(name: String) -> Texture2D:
 	return t if t else icon_tex(name)
 
 
+## 15.6: ícono de 24x24 (botones de la escena: fachada, anuncios, cofres).
+## Si no existe, el de 16.
+static func icon24_tex(name: String) -> Texture2D:
+	var t := tex("res://assets/iconos/icons24/%s.png" % name)
+	return t if t else icon_tex(name)
+
+
 static func icon32(name: String) -> TextureRect:
 	var r := icon("")
 	r.texture = icon32_tex(name)

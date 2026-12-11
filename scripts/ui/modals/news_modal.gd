@@ -3,13 +3,12 @@ extends RefCounted
 ## "Novedades": se muestra una vez por versión al entrar al juego (Ajustes guarda
 ## la última vista en news_seen). No aparece en las capturas automáticas.
 
-const VERSION := "15.5"
-const TITLE := "Novedades 15.5"
+const VERSION := "15.6"
+const TITLE := "Novedades 15.6"
 const ITEMS := [
-	["billete", "Plata sin techo", "El tope de plata sube a $999 mil T: ninguna mejora del final queda fuera de alcance."],
-	["calendario", "Relojes en vivo", "Turbos, eventos, esperas y la recompensa diaria cuentan solos con el menú abierto y siguen corriendo con el juego cerrado. La diaria se habilita sola a medianoche."],
-	["check", "Más seguridad", "El juego comprueba con Google Play que es la app original antes de hablar con el servidor: así se frenan bots y abusos que podían dejar a todos sin partida en la nube."],
-	["grafico", "Botones que entran", "Los precios largos ya no empujan los botones fuera de la pantalla y la barra de venta avanza fluida."],
+	["corona", "¡Ya en Google Play!", "Coronados de Gloria sale para todos. Gracias a los Pioneros que lo probaron y nos ayudaron a construirlo."],
+	["cofre", "Cofres de verdad", "Los premios ahora llegan en un cofre de madera y oro, con su botón propio en la escena."],
+	["estrella", "Íconos y medallas renovados", "Perfil, logros, bonos, cofres y los botones de la escena tienen el mismo estilo con volumen de los magnates y el prestigio."],
 ]
 
 

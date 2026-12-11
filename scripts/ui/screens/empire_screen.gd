@@ -48,7 +48,7 @@ var _view_btn: Button
 func _update_view_btn() -> void:
 	_view_btn.visible = BusinessScene.has_interior(bid, int(m.derive(bid)["tier"]))
 	var inside: bool = Settings.get_value("scene_view") == "interior"
-	_view_btn.icon = U.icon_tex("edificio" if inside else "mostrador")
+	_view_btn.icon = U.icon24_tex("edificio" if inside else "mostrador")
 	_view_btn.tooltip_text = "Ver la fachada" if inside else "Ver adentro del local"
 
 
@@ -80,7 +80,8 @@ func _ready() -> void:
 	_events_row.position = Vector2(6, 6)
 	scene_wrap.add_child(_events_row)
 	# Cofres ganados (se abren con premio variable) y combo de ventas a mano.
-	_chest_btn = U.button("", "amarillo", "regalo", 30, U.SIZE_SMALL)
+	_chest_btn = U.button("", "amarillo", "", 30, U.SIZE_SMALL)
+	_chest_btn.icon = U.icon24_tex("cofre")
 	_chest_btn.position = Vector2(6, 46)
 	_chest_btn.visible = false
 	U.on_press(_chest_btn, func() -> void: ChestModal.open(), "coin")
@@ -109,7 +110,7 @@ func _ready() -> void:
 	_combo_box.offset_top = 42
 	# Cambiar entre ver el local por dentro y la fachada en la calle. Botones
 	# de ícono chicos para tapar lo menos posible del escenario.
-	_view_btn = U.icon_button("edificio", "crema", 34)
+	_view_btn = U.icon_button("", "crema", 34)
 	_view_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_view_btn.position = Vector2(-40, 6)
 	U.on_press(_view_btn, func() -> void:
@@ -118,7 +119,8 @@ func _ready() -> void:
 	scene_wrap.add_child(_view_btn)
 	_update_view_btn()
 	# Bonos voluntarios por anuncio (siempre visible; el modal explica el estado).
-	var ads_btn := U.icon_button("video_mas", "amarillo", 34)
+	var ads_btn := U.icon_button("", "amarillo", 34)
+	ads_btn.icon = U.icon24_tex("video_mas")
 	ads_btn.tooltip_text = "Bonos por anuncio"
 	ads_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	ads_btn.position = Vector2(-40, 44)

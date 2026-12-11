@@ -37,6 +37,16 @@ Todo el arte, los sonidos, los nombres y las empresas son originales y ficticios
 Lo más nuevo arriba. Cada versión dice sólo lo que **agregó**: lo anterior sigue
 incluido. "Sin APK" = la versión existe en el código pero no se publicó.
 
+### 15.6 — dic 2026 · Lanzamiento en Google Play
+- **Íconos con volumen** (`tools/art/icons156.py`): 31 íconos redibujados con piezas
+  biseladas, luz arriba a la izquierda y contorno marrón selectivo, el estilo de las
+  medallas y los retratos de la 15.4. Se rinden a 32 px (fichas del perfil,
+  navegación, cofres, anuncios), 24 px (botones de la escena) y 16 px.
+- **Medallas** regeneradas con los emblemas nuevos (`badges15.py`).
+- **Cofre** de madera y oro en lugar del regalo en el botón de cofres de la escena;
+  botones de fachada/local y de anuncios con íconos de 24 px.
+- AAB de producción: anuncios reales de AdMob, sin la insignia Pionero.
+
 ### 15.5 — dic 2026 · Prueba cerrada de Google Play
 - **Tope de plata $999 mil T** (antes $1 T): el saldo y los acumulados pasan a doble
   precisión; los precios siguen en pesos enteros (docs/ECONOMIA.md).
