@@ -25,6 +25,9 @@ signal conflict(local: Dictionary, cloud: Dictionary)
 const STATE_PATH := "user://cloud.cfg"
 ## Si falló la primera consulta a la nube (sin internet), cada cuánto se reintenta.
 const RETRY_EVERY := 120.0
+## Cada reintento fallido duplica la espera hasta este tope: una partida que no se
+## puede leer o un corte largo no gastan lecturas de Firestore (cuota diaria) cada 2 min.
+const RETRY_MAX := 1800.0
 ## Cada cuánto se sube una copia mientras se juega, si hubo cambios: es lo máximo
 ## que se pierde en la nube si el teléfono mata la app antes de la subida de salida.
 const UPLOAD_EVERY := 300.0
@@ -46,6 +49,7 @@ var _stash := {}                   ## uid -> {saved_at, update_time} de partidas
 var _held := false                 ## en pausa mientras se borra la cuenta
 var _dirty := false
 var _timer := 0.0
+var _retry_wait := RETRY_EVERY
 var _inflight := false
 var _conflict_doc := {}
 
@@ -105,7 +109,8 @@ func _process(delta: float) -> void:
 	if not enabled() or _inflight or status == "conflict":
 		return
 	_timer += delta
-	if status == "error" and not _cloud_seen and _timer >= RETRY_EVERY:
+	if status == "error" and not _cloud_seen and _timer >= _retry_wait:
+		_retry_wait = minf(_retry_wait * 2.0, RETRY_MAX)
 		sync_now()
 	elif _timer >= UPLOAD_EVERY and _can_upload():
 		_timer = 0.0
@@ -299,6 +304,7 @@ func _mark_synced() -> void:
 	last_sync_wall = Time.get_unix_time_from_system()
 	last_error = ""
 	_timer = 0.0
+	_retry_wait = RETRY_EVERY
 	_save_state()
 	_set_status("ok")
 

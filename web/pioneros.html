@@ -10,10 +10,10 @@
 <meta property="og:image" content="https://coronadosdegloria.web.app/img/pilares.png">
 <meta name="theme-color" content="#1a1730">
 <link rel="icon" href="img/icono.png">
-<link rel="preload" href="img/pilares.png" as="image">
-<link rel="preload" href="fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="img/pilares.webp" as="image" type="image/webp">
+<link rel="preload" href="fonts/VT323.woff" as="font" type="font/woff" crossorigin>
 <style>
-  @font-face { font-family: "VT323"; src: url("fonts/VT323-Regular.ttf") format("truetype"); font-display: swap; }
+  @font-face { font-family: "VT323"; src: url("fonts/VT323.woff") format("woff"); font-display: swap; }
   :root {
     /* Paleta del juego (scripts/ui/u.gd y las texturas de assets/iconos/ui) */
     --ink: #3d1b0b; --ink-soft: #6b3f26; --wood: #5c3520; --wood-dark: #2e1a10;
@@ -87,7 +87,7 @@
 
   /* ---------- héroe: los seis pilares ---------- */
   .hero { position: relative; min-height: max(100svh, 680px); display: grid; grid-template-rows: auto 1fr auto; justify-items: center; overflow: hidden; isolation: isolate; color: var(--text-light); }
-  .hero .bg { position: absolute; inset: 0; z-index: -2; background: #141226 url("img/pilares.png") center 42% / cover no-repeat; image-rendering: pixelated; transform-origin: 50% 60%; animation: breathe 24s ease-in-out infinite alternate; }
+  .hero .bg { position: absolute; inset: 0; z-index: -2; background: #141226 url("img/pilares.webp") center 42% / cover no-repeat; image-rendering: pixelated; transform-origin: 50% 60%; animation: breathe 24s ease-in-out infinite alternate; }
   .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
       radial-gradient(60% 38% at 50% 10%, rgba(20,18,38,.70), transparent 70%),
       linear-gradient(180deg, rgba(20,18,38,.25) 0%, transparent 22%, transparent 46%, rgba(26,23,48,.78) 70%, rgba(26,23,48,.62) 86%, rgba(26,23,48,.12) 96%, transparent 100%); }
@@ -377,7 +377,7 @@ const rg = document.getElementById("rg");
 REGIONS.forEach(([id, name, long, prod, prov, icon, focus], i) => {
   const a = document.createElement("article");
   a.className = "region panel-gold rv";
-  a.innerHTML = `<div class="art"><img class="px" src="img/region_${id}.png" alt="Paisaje de la región ${name}" width="300" height="900" style="object-position:50% ${focus}%"><span class="num tag sm"><span>ETAPA ${i + 1}</span></span></div>
+  a.innerHTML = `<div class="art"><img class="px" src="img/region_${id}.webp" loading="lazy" decoding="async" alt="Paisaje de la región ${name}" width="300" height="900" style="object-position:50% ${focus}%"><span class="num tag sm"><span>ETAPA ${i + 1}</span></span></div>
     <div class="body"><h3>${name}</h3><div class="long">${long}</div>
     <div class="star"><img class="px" src="img/ico/${icon}.png" alt=""><span><b>${prod}</b>Producto estrella · ${prov}</span></div></div>`;
   rg.append(a);
